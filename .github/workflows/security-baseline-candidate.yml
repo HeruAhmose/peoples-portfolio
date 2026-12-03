@@ -31,7 +31,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node --input-type=module <<'NODE'
           import fs from "node:fs";
-          const config = {"n":"peoples-portfolio","manager":"pnpm","version":"10.34.5","node":"24","dir":".","direct":{"axios":"1.20.0","zod":"4.6.6","vite":"8.1.6","vitest":"4.1.12","nodemailer":"10.0.10"},"overrides":{"proxy-addr":"2.0.8","source-map-js":"1.2.2","follow-redirects":"1.16.2","body-parser":"2.4.0","qs":"6.16.1","postcss-selector-parser":"6.1.5"},"pnpmField":true};
+          const config = {"n":"peoples-portfolio","manager":"pnpm","version":"10.34.5","node":"24","dir":".","direct":{"axios":"1.20.0","zod":"4.6.6","vite":"8.1.6","vitest":"4.1.12","nodemailer":"10.0.10"},"overrides":{"proxy-addr":"2.0.8","source-map-js":"1.2.2","follow-redirects":"1.16.2","body-parser":"2.4.0","qs":"6.16.1","postcss-selector-parser":"6.1.5","cross-env>cross-spawn":"7.1.0","tar":"8.0.2"},"pnpmField":true};
           const file = config.dir === "." ? "package.json" : config.dir + "/package.json";
           const p = JSON.parse(fs.readFileSync(file, "utf8"));
           for (const [name, version] of Object.entries(config.direct)) {
