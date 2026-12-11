@@ -142,7 +142,7 @@
       "source-map-js": "1.2.2",
       "follow-redirects": "1.16.2",
       "postcss-selector-parser": "6.1.5",
-      "cross-env>cross-spawn": "7.1.0",
+      "cross-env>cross-spawn": "7.1.1",
       "ip-address": "10.7.4"
     },
     "onlyBuiltDependencies": [
