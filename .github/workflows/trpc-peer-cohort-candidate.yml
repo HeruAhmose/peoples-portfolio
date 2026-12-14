@@ -1,0 +1,49 @@
+name: Review-only tRPC peer cohort candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/trpc-peer-cohort-candidate.yml"
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fc261af50b33f7c87cce8164af7c7365fc9de9ac
+          persist-credentials: false
+          path: candidate
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86
+        with:
+          version: 10.34.5
+          run_install: false
+      - name: Verify registry peer contract and generate candidate lockfile
+        working-directory: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "fc261af50b33f7c87cce8164af7c7365fc9de9ac"
+          pnpm view @trpc/react-query@11.28.5 peerDependencies --json > "$RUNNER_TEMP/trpc-peers.json"
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync(process.argv[1])); if(p["@trpc/client"]!=="11.28.5"||p["@trpc/server"]!=="11.28.5") process.exit(1);' "$RUNNER_TEMP/trpc-peers.json"
+          pnpm add --save-exact --lockfile-only --ignore-scripts @trpc/client@11.28.5 @trpc/server@11.28.5 @trpc/react-query@11.28.5
+          pnpm install --frozen-lockfile --ignore-scripts
+          node --input-type=module -e 'import fs from "node:fs"; const read=n=>JSON.parse(fs.readFileSync("node_modules/@trpc/"+n+"/package.json")); const c=read("client"),s=read("server"),r=read("react-query"); if([c,s,r].some(x=>x.version!=="11.28.5")||r.peerDependencies["@trpc/client"]!==c.version||r.peerDependencies["@trpc/server"]!==s.version) process.exit(1); const m=JSON.parse(fs.readFileSync("package.json")); if(m.pnpm.overrides["cross-env>cross-spawn"]!=="7.1.1") process.exit(1); console.log("TRPC_PEER_COHORT=PASS");'
+          pnpm audit --audit-level=low
+          mkdir -p "$RUNNER_TEMP/trpc-candidate"
+          cp package.json pnpm-lock.yaml "$RUNNER_TEMP/trpc-candidate/"
+          cd "$RUNNER_TEMP/trpc-candidate"
+          sha256sum package.json pnpm-lock.yaml > SHA256SUMS
+          cat SHA256SUMS
+      - name: Retain package-manager-generated candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: trpc-peer-cohort-candidate
+          path: ${{ runner.temp }}/trpc-candidate/
+          if-no-files-found: error
+          retention-days: 7
