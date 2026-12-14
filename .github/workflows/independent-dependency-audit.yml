@@ -22,4 +22,5 @@ jobs:
       - name: Audit locked dependency graph
         run: |
           pnpm install --frozen-lockfile --ignore-scripts
+          node scripts/check-trpc-peer-cohort.mjs
           pnpm audit --audit-level=low
