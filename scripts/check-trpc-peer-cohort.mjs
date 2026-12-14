@@ -61,7 +61,10 @@ if (process.argv[2] !== "--self-test") {
       name,
       JSON.parse(
         readFileSync(
-          new URL(`../node_modules/@trpc/${name}/package.json`, import.meta.url),
+          new URL(
+            `../node_modules/@trpc/${name}/package.json`,
+            import.meta.url
+          ),
           "utf8"
         )
       ),
