@@ -1,6 +1,8 @@
 # Peoples Portfolio
 
-Full-stack portfolio: **React 19**, **Vite 7**, **Express**, **tRPC**, **Drizzle/PostgreSQL** (e.g. **Neon**), **Tailwind 4**, **Three.js**. Includes a **Claude-powered H.K. Assistant** (Anthropic), patent-claims explorer, and optional owner email notifications.
+**Public portfolio:** [Explore the Peoples Portfolio](https://heruahmose.github.io/peoples-portfolio/).
+
+Built with **React 19**, **Vite 8**, **Tailwind 4**, and **Three.js**. The public GitHub Pages experience is static. The optional full-stack deployment uses **Express**, **tRPC**, and **Drizzle/PostgreSQL** (e.g. **Neon**) and supports a Claude-powered H.K. Assistant (Anthropic) and owner email notifications. The portfolio includes a patent-claims explorer.
 
 [![CI](https://github.com/HeruAhmose/peoples-portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HeruAhmose/peoples-portfolio/actions/workflows/ci.yml)
 
