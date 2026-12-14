@@ -31,9 +31,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "fc261af50b33f7c87cce8164af7c7365fc9de9ac"
           pnpm view @trpc/react-query@11.28.5 peerDependencies --json > "$RUNNER_TEMP/trpc-peers.json"
           node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync(process.argv[1])); if(p["@trpc/client"]!=="11.28.5"||p["@trpc/server"]!=="11.28.5") process.exit(1);' "$RUNNER_TEMP/trpc-peers.json"
-          pnpm add --save-exact --lockfile-only --ignore-scripts @trpc/client@11.28.5 @trpc/server@11.28.5 @trpc/react-query@11.28.5
+          node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("package.json")); for(const n of ["client","server","react-query"]) m.dependencies["@trpc/"+n]="11.28.5"; fs.writeFileSync("package.json",JSON.stringify(m,null,2)+"\n");'
+          pnpm install --lockfile-only --ignore-scripts
           pnpm install --frozen-lockfile --ignore-scripts
-          node --input-type=module -e 'import fs from "node:fs"; const read=n=>JSON.parse(fs.readFileSync("node_modules/@trpc/"+n+"/package.json")); const c=read("client"),s=read("server"),r=read("react-query"); if([c,s,r].some(x=>x.version!=="11.28.5")||r.peerDependencies["@trpc/client"]!==c.version||r.peerDependencies["@trpc/server"]!==s.version) process.exit(1); const m=JSON.parse(fs.readFileSync("package.json")); if(m.pnpm.overrides["cross-env>cross-spawn"]!=="7.1.1") process.exit(1); console.log("TRPC_PEER_COHORT=PASS");'
+          node --input-type=module -e 'import fs from "node:fs"; const read=n=>JSON.parse(fs.readFileSync("node_modules/@trpc/"+n+"/package.json")); const c=read("client"),s=read("server"),r=read("react-query"); if([c,s,r].some(x=>x.version!=="11.28.5")||r.peerDependencies["@trpc/client"]!==c.version||r.peerDependencies["@trpc/server"]!==s.version) process.exit(1); const m=JSON.parse(fs.readFileSync("package.json")); if(m.pnpm.overrides["cross-env>cross-spawn"]!=="7.1.1"||["client","server","react-query"].some(n=>m.dependencies["@trpc/"+n]!=="11.28.5")) process.exit(1); console.log("TRPC_PEER_COHORT=PASS");'
           pnpm audit --audit-level=low
           mkdir -p "$RUNNER_TEMP/trpc-candidate"
           cp package.json pnpm-lock.yaml "$RUNNER_TEMP/trpc-candidate/"
