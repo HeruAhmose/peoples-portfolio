@@ -15,6 +15,8 @@ const captureDirectory = "peoples-browser-captures";
 const capturePaths = Object.freeze({
   "desktop-home": "peoples-browser-captures/desktop-home.png",
   "mobile-hk": "peoples-browser-captures/mobile-hk.png",
+  "desktop-blueprint": "peoples-browser-captures/desktop-blueprint.png",
+  "mobile-blueprint": "peoples-browser-captures/mobile-blueprint.png",
   "desktop-gallery-search":
     "peoples-browser-captures/desktop-gallery-search.png",
 });
@@ -406,6 +408,56 @@ function completeCheck(check, page, issueStart, sweptOverflow = 0) {
   });
 }
 
+async function auditLivingBlueprint(check, viewport) {
+  await waitFor(
+    "Living Blueprint section",
+    `Boolean(document.querySelector('[data-living-blueprint="r19"]'))`
+  );
+  await evaluate(`document.querySelector('[data-living-blueprint="r19"] img').scrollIntoView({block:"center",behavior:"instant"})`);
+  await waitFor(
+    "Living Blueprint image decode",
+    `(() => { const img = document.querySelector('[data-living-blueprint="r19"] img'); return img?.complete && img.naturalWidth > 0; })()`
+  );
+  const evidence = await evaluate(`(() => {
+    const figure = document.querySelector('[data-living-blueprint="r19"]');
+    const img = figure.querySelector("img");
+    const caption = figure.querySelector("figcaption");
+    const rect = img.getBoundingClientRect();
+    return {
+      nativeWidth: img.naturalWidth,
+      nativeHeight: img.naturalHeight,
+      displayWidth: rect.width,
+      displayHeight: rect.height,
+      disclosure: caption.innerText.includes("AI-generated editorial concept"),
+      archiveRetained: !!document.querySelector('[data-peoples-founder-world]')
+    };
+  })()`);
+  if (
+    evidence.nativeWidth !== 1672 ||
+    evidence.nativeHeight !== 941 ||
+    evidence.displayWidth < 200 ||
+    Math.abs(evidence.displayHeight - (evidence.displayWidth * 941) / 1672) > 2 ||
+    !evidence.disclosure ||
+    !evidence.archiveRetained
+  ) {
+    recordFailure(check, "Living Blueprint asset contract failed", evidence);
+  }
+  await evaluate(`document.querySelector('[data-living-blueprint="r19"] figcaption').scrollIntoView({block:"center",behavior:"instant"})`);
+  await sleep(250);
+  const captionClear = await evaluate(`(() => {
+    const el = document.querySelector('[data-living-blueprint="r19"] figcaption');
+    const r = el.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight && [.25,.5,.75].every(x =>
+      el.contains(document.elementFromPoint(r.left + r.width*x, r.top + r.height/2))
+    );
+  })()`);
+  if (!captionClear) recordFailure(check, "Living Blueprint caption obstructed");
+  report.blueprint ??= [];
+  report.blueprint.push({ viewport, ...evidence, captionClear });
+  await capture(viewport === "desktop" ? "desktop-blueprint" : "mobile-blueprint");
+  await evaluate("window.scrollTo(0, 0)");
+}
+
 async function auditRootDesktop() {
   const check = "desktop:/ user-paced intro";
   activeCheck = check;
@@ -463,6 +515,7 @@ async function auditRootDesktop() {
     sweptOverflow
   );
   await capture("desktop-home");
+  await auditLivingBlueprint(check, "desktop");
   completeCheck(check, page, issueStart, sweptOverflow);
 }
 
@@ -604,6 +657,7 @@ async function auditRootMobileAndHk() {
     ["JONATHAN PEOPLES", "one living Sovereignty Stack"],
     sweptOverflow
   );
+  await auditLivingBlueprint(check, "mobile");
   completeCheck(check, page, issueStart, sweptOverflow);
 }
 

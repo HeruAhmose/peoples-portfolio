@@ -21,6 +21,7 @@ import {
 import { usePortfolioAnalytics } from "@/hooks/usePortfolioAnalytics";
 import AboutMeSection from "@/components/AboutMeSection";
 import FounderMediaJourney from "@/components/FounderMediaJourney";
+import LivingBlueprint from "@/components/LivingBlueprint";
 import HeroAfroCyberShell from "@/components/HeroAfroCyberShell";
 import {
   TAMERIAN_PATENT,
@@ -138,6 +139,7 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
         </HeroAfroCyberShell>
       </section>
 
+      <LivingBlueprint />
       <AboutMeSection />
       <FounderMediaJourney />
 
