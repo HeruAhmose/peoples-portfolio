@@ -410,50 +410,33 @@ function completeCheck(check, page, issueStart, sweptOverflow = 0) {
 
 async function auditLivingBlueprint(check, viewport) {
   await waitFor(
-    "Living Blueprint section",
+    "Aether Genesis research section",
     `Boolean(document.querySelector('[data-living-blueprint="r19"]'))`
   );
-  await evaluate(`document.querySelector('[data-living-blueprint="r19"] img').scrollIntoView({block:"center",behavior:"instant"})`);
-  await waitFor(
-    "Living Blueprint image decode",
-    `(() => { const img = document.querySelector('[data-living-blueprint="r19"] img'); return img?.complete && img.naturalWidth > 0; })()`
+  await evaluate(
+    `document.querySelector('[data-aether-evidence-boundary]').scrollIntoView({block:"center",behavior:"instant"})`
   );
+  await sleep(250);
   const evidence = await evaluate(`(() => {
-    const figure = document.querySelector('[data-living-blueprint="r19"]');
-    const img = figure.querySelector("img");
-    const caption = figure.querySelector("figcaption");
-    const rect = img.getBoundingClientRect();
+    const section = document.querySelector('[data-living-blueprint="r19"]');
+    const boundary = section.querySelector('[data-aether-evidence-boundary]');
+    const r = boundary.getBoundingClientRect();
     return {
-      nativeWidth: img.naturalWidth,
-      nativeHeight: img.naturalHeight,
-      displayWidth: rect.width,
-      displayHeight: rect.height,
-      disclosure: caption.innerText.includes("AI-generated editorial concept"),
-      archiveRetained: !!document.querySelector('[data-peoples-founder-world]')
+      project: section.innerText.includes("Aether Genesis"),
+      computational: section.innerText.includes("computational research laboratory in development"),
+      qualification: section.innerText.includes("Physical validation remains open."),
+      disclosure: boundary.innerText.includes("not evidence of a built physical facility or measured material performance"),
+      privateBoundary: boundary.innerText.includes("Private research artifacts are not published here."),
+      boundaryClear: r.top >= 0 && r.bottom <= innerHeight &&
+        [.25,.5,.75].every(x => boundary.contains(document.elementFromPoint(r.left+r.width*x,r.top+r.height/2))),
+      noPrivateAsset: section.querySelectorAll("img,video,iframe").length === 0
     };
   })()`);
-  if (
-    evidence.nativeWidth !== 1672 ||
-    evidence.nativeHeight !== 941 ||
-    evidence.displayWidth < 200 ||
-    Math.abs(evidence.displayHeight - (evidence.displayWidth * 941) / 1672) > 2 ||
-    !evidence.disclosure ||
-    !evidence.archiveRetained
-  ) {
-    recordFailure(check, "Living Blueprint asset contract failed", evidence);
+  if (!Object.values(evidence).every(Boolean)) {
+    recordFailure(check, "Aether Genesis research boundary failed", evidence);
   }
-  await evaluate(`document.querySelector('[data-living-blueprint="r19"] figcaption').scrollIntoView({block:"center",behavior:"instant"})`);
-  await sleep(250);
-  const captionClear = await evaluate(`(() => {
-    const el = document.querySelector('[data-living-blueprint="r19"] figcaption');
-    const r = el.getBoundingClientRect();
-    return r.top >= 0 && r.bottom <= innerHeight && [.25,.5,.75].every(x =>
-      el.contains(document.elementFromPoint(r.left + r.width*x, r.top + r.height/2))
-    );
-  })()`);
-  if (!captionClear) recordFailure(check, "Living Blueprint caption obstructed");
   report.blueprint ??= [];
-  report.blueprint.push({ viewport, ...evidence, captionClear });
+  report.blueprint.push({ viewport, ...evidence });
   await capture(viewport === "desktop" ? "desktop-blueprint" : "mobile-blueprint");
   await evaluate("window.scrollTo(0, 0)");
 }

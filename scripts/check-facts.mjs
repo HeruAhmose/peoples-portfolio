@@ -2,7 +2,6 @@
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
-import { createHash } from "node:crypto";
 
 const ROOTS = ["client/src", "client/public", "shared"];
 const EXTENSIONS = new Set([".ts", ".tsx", ".html", ".json"]);
@@ -26,19 +25,6 @@ function walk(directory, files = []) {
 
 const files = [...ROOTS.flatMap(root => walk(root)), "README.md"];
 const failures = [];
-
-const blueprint = readFileSync(
-  "client/public/media/cinematic/peoples-living-blueprint-r19.webp"
-);
-if (
-  blueprint.length !== 327544 ||
-  blueprint.toString("ascii", 0, 4) !== "RIFF" ||
-  blueprint.toString("ascii", 8, 12) !== "WEBP" ||
-  createHash("sha256").update(blueprint).digest("hex") !==
-    "7712de300fa64f015920786bc5daabf7294cee2fa604edd4939fe619f6c87f07"
-) {
-  failures.push("Living Blueprint artwork identity mismatch");
-}
 
 const forbidden = [
   {
@@ -131,8 +117,10 @@ const projections = [
   {
     path: "client/src/components/LivingBlueprint.tsx",
     required: [
-      "AI-generated editorial concept",
-      "workshop, original research records, or measured specimens",
+      "Aether Genesis",
+      "computational research laboratory in development",
+      "Physical validation remains open.",
+      "research artifacts are not published here.",
       'data-living-blueprint="r19"',
     ],
     forbidden: [],
