@@ -41,17 +41,17 @@ Public estate run [49564218453](https://github.com/HeruAhmose/peoples-portfolio/
 
 ### Creative release queue
 
-| Property | Priority | First acceptance candidate |
-| --- | --- | --- |
-| TRAI | P0 | Nu Ta Meri artwork and readable editorial hero; MeLaNiNa original campaign; Mela Nation mobility narrative |
-| Peoples | P1 | Founder archive-to-future narrative and stronger section pacing; retain authentic records |
-| Blue-Gold Daily | P1 | Original botanical/product editorial frames through internal sections |
-| Tamerian Materials | P1 | Scientifically qualified macro/micro imagery; preserve measured specimen evidence |
-| TechBridge | P1 | American bridge heritage and human-centered digital access; label illustrative scenes |
-| Queen Califia | P1 | Sovereign Twelve environments; no operational activation or capability claims |
+| Property           | Priority | First acceptance candidate                                                                                 |
+| ------------------ | -------- | ---------------------------------------------------------------------------------------------------------- |
+| TRAI               | P0       | Nu Ta Meri artwork and readable editorial hero; MeLaNiNa original campaign; Mela Nation mobility narrative |
+| Peoples            | P1       | Founder archive-to-future narrative and stronger section pacing; retain authentic records                  |
+| Blue-Gold Daily    | P1       | Original botanical/product editorial frames through internal sections                                      |
+| Tamerian Materials | P1       | Scientifically qualified macro/micro imagery; preserve measured specimen evidence                          |
+| TechBridge         | P1       | American bridge heritage and human-centered digital access; label illustrative scenes                      |
+| Queen Califia      | P1       | Sovereign Twelve environments; no operational activation or capability claims                              |
 
-Nu Ta Meri draft #86 retained a 1672 × 941 raster concept rather than claiming native 4K. Current composition refinement head `bd1922d0cd8326f6fd66a8005093640ff79c59e0` requires fresh hosted checks and viewport review.
+Nu Ta Meri draft #86 retained a 1672 × 941 raster concept rather than claiming native 4K. Composition refinement head `bd1922d0cd8326f6fd66a8005093640ff79c59e0` passed 2/2 hosted workflows and 43/43 browser checks. Artifact 16895741255 SHA-256 `13bb6135c40cd2209a97107c884819e314603a98c0d41717e7c84c56a07fd998` and archive integrity verified; desktop provenance is clear. Mobile floating controls still crowd subsequent content. This is not final creative certification.
 
-MeLaNiNa campaign concept has been generated and encoded as WebP locally (1672 × 941 native; 215,924 bytes; SHA-256 `94e97cd1f3facb42a15499d1890b26076bef133c43fa236f22aed3d030792b59`; Git blob `a1edb62f08e7c19b7b584c95a7cbc840cd6e4ec8`). Not imported or deployed at this checkpoint. Preserve the existing Pyramid No Scheme source archive. Require exact byte import, visible AI-generated campaign-concept disclosure (not manufactured garments or actual models), responsive captures, and human creative acceptance. Do not reference a missing asset or replace it with a low-quality preview.
+MeLaNiNa campaign concept has been generated and encoded as WebP locally (1672 × 941 native; 215,924 bytes; SHA-256 `94e97cd1f3facb42a15499d1890b26076bef133c43fa236f22aed3d030792b59`; Git blob `a1edb62f08e7c19b7b584c95a7cbc840cd6e4ec8`). Exact image blob imported and attached to TRAI review head `b5a0bea5975627b4930cbcfbbc505c38b5c1515a`. Source and Git blob read-back passed; new hosted captures and visual acceptance pending. Not deployed. Preserve the existing Pyramid No Scheme source archive. Require verified exact byte identity, visible AI-generated campaign-concept disclosure (not manufactured garments or actual models), responsive captures, and human creative acceptance. Do not reference a missing asset or replace it with a low-quality preview.
 
 All six properties remain below final acceptance until asset-level review and corresponding tested changes are complete.
