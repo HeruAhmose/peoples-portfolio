@@ -1,0 +1,245 @@
+name: Public estate browser audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/public-estate-browser-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - name: Audit source-inventoried public pages without authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/public-estate-audit"
+          mkdir -m 0700 "$evidence"
+          export AUDIT_EVIDENCE="$evidence"
+          git rev-parse HEAD > "$evidence/tested-commit.txt"
+          chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --no-first-run --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir="$RUNNER_TEMP/public-estate-chrome" about:blank > "$RUNNER_TEMP/public-estate-chrome.log" 2>&1 &
+          chrome_pid=$!
+          trap 'kill "$chrome_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:9222/json/version >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:9222/json/version >/dev/null
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+          import { join } from "node:path";
+          import { createHash } from "node:crypto";
+
+          const out = process.env.AUDIT_EVIDENCE;
+          const cdp = "http://127.0.0.1:9222";
+          const sites = [
+            { id: "peoples", base: "https://heruahmose.github.io/peoples-portfolio/", routes: ["", "materials/", "community/", "research/", "gallery/", "timeline/"] },
+            { id: "trai", base: "https://heruahmose.github.io/trai-portfolio/", routes: ["", "case-studies/", "materials/", "community/", "research/", "timeline/", "patent-claims/", "energy/", "manufacturing/", "quantum/", "applications/", "true-melange/", "queen-califia/", "mela-nation/", "melanina/", "nu-ta-meri/", "trai-coin/", "founder/", "peoples-foundation/", "contact/"] },
+            { id: "bluegold-pages", base: "https://heruahmose.github.io/blue-gold-daily/", routes: ["", "product.html", "layers.html", "science.html", "organism.html", "mission.html", "join.html"] },
+            { id: "bluegold-domain", base: "https://bluegolddaily.com/", routes: ["", "product.html", "layers.html", "science.html", "organism.html", "mission.html", "join.html"], alias: true },
+            { id: "tamerian", base: "https://tamerian-materials.com/", routes: [""], anchors: ["tech", "comp", "energy", "mfg", "quantum", "apps", "ip", "about", "contact"] },
+            { id: "tamerian-pages", base: "https://tamerian-materials.pages.dev/", routes: [""], alias: true },
+            { id: "techbridge", base: "https://techbridge-collective.org/", routes: ["", "get-help", "host-a-hub", "impact", "about", "dashboard"] },
+            { id: "queen-califia", base: "https://heruahmose.github.io/QueenCalifia-CyberAI/", routes: [""] },
+            { id: "queen-califia-firebase", base: "https://queencalifia-cyberai.web.app/", routes: [""], alias: true }
+          ];
+          const viewports = [
+            { name: "desktop", width: 1440, height: 1000, mobile: false },
+            { name: "mobile", width: 390, height: 844, mobile: true }
+          ];
+          const origins = new Set(sites.map(site => new URL(site.base).origin));
+          const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const cleanUrl = raw => {
+            try {
+              const url = new URL(raw);
+              return url.origin + url.pathname;
+            } catch {
+              return "[non-http]";
+            }
+          };
+          const sha = value => createHash("sha256").update(value).digest("hex");
+          const report = { schema: "public-estate-audit-v1", started: new Date().toISOString(), sites, viewports, results: [], limits: ["public unauthenticated pages only", "no submissions or clicks", "non-GET/HEAD requests denied", "viewport captures only", "alias findings distinguished from primary endpoints", "no native security dashboard access"] };
+          function persist() {
+            writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
+          }
+          persist();
+          async function cdpTab() {
+            const response = await fetch(cdp + "/json/new?about:blank", { method: "PUT" });
+            if (!response.ok) throw new Error("CDP target creation failed");
+            const target = await response.json();
+            const socket = new WebSocket(target.webSocketDebuggerUrl);
+            await new Promise((resolve, reject) => {
+              const timer = setTimeout(() => reject(new Error("CDP connection timeout")), 10000);
+              socket.addEventListener("open", () => { clearTimeout(timer); resolve(); }, { once: true });
+              socket.addEventListener("error", () => { clearTimeout(timer); reject(new Error("CDP connection error")); }, { once: true });
+            });
+            let sequence = 0;
+            const pending = new Map();
+            const events = [];
+            function send(method, params = {}) {
+              const id = ++sequence;
+              return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => { pending.delete(id); reject(new Error(method + " timeout")); }, 20000);
+                pending.set(id, { resolve, reject, timer });
+                socket.send(JSON.stringify({ id, method, params }));
+              });
+            }
+            let blocked = 0;
+            socket.addEventListener("message", event => {
+              const msg = JSON.parse(event.data);
+              if (msg.id) {
+                const p = pending.get(msg.id);
+                if (!p) return;
+                clearTimeout(p.timer);
+                pending.delete(msg.id);
+                if (msg.error) p.reject(new Error("CDP command failed: " + msg.error.code));
+                else p.resolve(msg.result);
+                return;
+              }
+              if (msg.method === "Fetch.requestPaused") {
+                const p = msg.params;
+                let allowed = ["GET", "HEAD"].includes(p.request.method);
+                if (p.resourceType === "Document") {
+                  try { allowed = allowed && origins.has(new URL(p.request.url).origin); }
+                  catch { allowed = false; }
+                }
+                if (!allowed) blocked++;
+                void send(allowed ? "Fetch.continueRequest" : "Fetch.failRequest", allowed ? { requestId: p.requestId } : { requestId: p.requestId, errorReason: "BlockedByClient" }).catch(() => {});
+              } else if (["Network.responseReceived", "Runtime.exceptionThrown"].includes(msg.method)) {
+                events.push(msg);
+              }
+            });
+            return { send, events, blocked: () => blocked, close: async () => {
+              socket.close();
+              await fetch(cdp + "/json/close/" + encodeURIComponent(target.id)).catch(() => {});
+            } };
+          }
+          async function audit(site, route, viewport, index) {
+            const url = new URL(route, site.base).href;
+            const row = { site: site.id, alias: !!site.alias, route, requested: url, viewport: viewport.name, status: "ERROR", issues: [] };
+            let tab;
+            try {
+              tab = await cdpTab();
+              const send = tab.send;
+              await send("Page.enable");
+              await send("Runtime.enable");
+              await send("Network.enable");
+              await send("Network.setCacheDisabled", { cacheDisabled: true });
+              await send("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] });
+              await send("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: viewport.mobile, screenWidth: viewport.width, screenHeight: viewport.height });
+              await send("Emulation.setTouchEmulationEnabled", { enabled: viewport.mobile });
+              const nav = await send("Page.navigate", { url });
+              if (nav.errorText) row.issues.push("navigation-error");
+              const expression = "(" + (() => {
+                const text = (document.body?.innerText || "").trim();
+                return {
+                  ready: document.readyState,
+                  title: document.title,
+                  url: location.origin + location.pathname,
+                  bodyLength: text.length,
+                  text,
+                  headings: [...document.querySelectorAll("h1,h2")].filter(x => x.getClientRects().length).slice(0, 12).map(x => (x.innerText || "").trim().slice(0, 150)),
+                  width: document.documentElement.clientWidth,
+                  scrollWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
+                  brokenImages: [...document.images].filter(x => x.complete && x.naturalWidth === 0 && x.getClientRects().length).length,
+                  anchors: [...document.querySelectorAll("[id]")].map(x => x.id),
+                  links: [...document.querySelectorAll("a[href]")].map(x => x.href)
+                };
+              }).toString() + ")()";
+              let dom;
+              for (let tries = 0; tries < 30; tries++) {
+                try {
+                  const result = await send("Runtime.evaluate", { expression, returnByValue: true });
+                  dom = result.result?.value;
+                  if (dom && dom.ready === "complete" && dom.bodyLength >= 100) break;
+                } catch {}
+                await wait(500);
+              }
+              await wait(1200);
+              const result = await send("Runtime.evaluate", { expression, returnByValue: true });
+              dom = result.result?.value || dom;
+              if (!dom) throw new Error("DOM unavailable");
+              const docs = tab.events.filter(x => x.method === "Network.responseReceived" && x.params.type === "Document" && x.params.frameId === nav.frameId);
+              row.http = docs.at(-1)?.params.response.status ?? null;
+              row.finalUrl = dom.url;
+              row.title = dom.title;
+              row.headings = dom.headings;
+              row.bodyLength = dom.bodyLength;
+              row.bodyHash = sha(dom.text.replace(/\s+/g, " "));
+              row.overflowPixels = Math.max(0, dom.scrollWidth - dom.width);
+              row.brokenImages = dom.brokenImages;
+              row.runtimeExceptions = tab.events.filter(x => x.method === "Runtime.exceptionThrown").length;
+              row.blockedNonReadOrOffsiteDocuments = tab.blocked();
+              row.firstPartyFailedResources = tab.events.filter(x => x.method === "Network.responseReceived" && x.params.response.status >= 400 && cleanUrl(x.params.response.url).startsWith(new URL(site.base).origin + "/")).map(x => ({ path: cleanUrl(x.params.response.url), type: x.params.type, status: x.params.response.status })).slice(0, 40);
+              row.estateLinks = [...new Set(dom.links.map(cleanUrl).filter(link => sites.some(s => link.startsWith(s.base))))].slice(0, 120);
+              row.missingAnchors = (site.anchors || []).filter(anchor => !dom.anchors.includes(anchor));
+              if (!row.http || row.http < 200 || row.http >= 400) row.issues.push("document-http");
+              if (row.bodyLength < 100) row.issues.push("short-or-blank-render");
+              if (row.overflowPixels > 2) row.issues.push("horizontal-overflow");
+              if (row.brokenImages) row.issues.push("broken-visible-images");
+              if (row.runtimeExceptions) row.issues.push("runtime-exceptions");
+              if (row.firstPartyFailedResources.length) row.issues.push("first-party-http-errors");
+              if (row.missingAnchors.length) row.issues.push("missing-source-anchors");
+              if (dom.url !== cleanUrl(url) && dom.url !== cleanUrl(url).replace(/\/$/, "") && dom.url + "/" !== cleanUrl(url)) row.issues.push("redirect-review");
+              const capture = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+              row.screenshot = site.id + "-" + index + "-" + viewport.name + ".png";
+              writeFileSync(join(out, row.screenshot), Buffer.from(capture.data, "base64"));
+              row.status = row.issues.length ? "REVIEW" : "RENDERED";
+            } catch (error) {
+              row.issues.push(String(error.message).slice(0, 160));
+            } finally {
+              if (tab) await tab.close().catch(() => {});
+            }
+            return row;
+          }
+          for (const site of sites) {
+            for (const [index, route] of site.routes.entries()) {
+              for (const viewport of viewports) {
+                const row = await audit(site, route, viewport, index);
+                report.results.push(row);
+                console.log(JSON.stringify({ site: row.site, route: row.route, viewport: row.viewport, status: row.status, http: row.http, issues: row.issues }));
+                persist();
+              }
+            }
+          }
+          const duplicates = [];
+          for (const site of sites) {
+            const seen = new Map();
+            for (const row of report.results.filter(x => x.site === site.id && x.viewport === "desktop" && x.bodyHash)) {
+              if (seen.has(row.bodyHash)) duplicates.push({ site: row.site, first: seen.get(row.bodyHash), duplicate: row.route });
+              else seen.set(row.bodyHash, row.route);
+            }
+          }
+          report.identicalDesktopBodies = duplicates;
+          report.finished = new Date().toISOString();
+          report.summary = { total: report.results.length, rendered: report.results.filter(x => x.status === "RENDERED").length, primaryReview: report.results.filter(x => !x.alias && x.status !== "RENDERED").length, aliasReview: report.results.filter(x => x.alias && x.status !== "RENDERED").length, identicalDesktopBodies: duplicates.length };
+          persist();
+          console.log(JSON.stringify(report.summary));
+          if (report.summary.primaryReview || duplicates.some(x => !sites.find(s => s.id === x.site).alias)) process.exitCode = 1;
+          NODE
+      - name: Checksum captured evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/public-estate-audit"
+          test -s report.json
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\0' | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - name: Retain public page evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-estate-browser-audit
+          path: ${{ runner.temp }}/public-estate-audit/
+          if-no-files-found: error
+          retention-days: 7
