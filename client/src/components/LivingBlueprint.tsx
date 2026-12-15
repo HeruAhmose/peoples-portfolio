@@ -17,8 +17,8 @@ export default function LivingBlueprint() {
             Aether Genesis
           </h2>
           <p className="mt-5 max-w-md text-lg leading-relaxed">
-            Recover the inheritance. Investigate the blueprint. Build what
-            comes next.
+            Recover the inheritance. Investigate the blueprint. Build what comes
+            next.
           </p>
           <p className="mt-5 max-w-xl border-l border-amber-200/45 pl-4 text-sm leading-relaxed text-[#e5ded0]">
             A computational research laboratory in development, connecting
@@ -50,8 +50,8 @@ export default function LivingBlueprint() {
             className="text-sm leading-relaxed text-[#e5ded0]"
           >
             Digital research and visualization are not evidence of a built
-            physical facility or measured material performance. Private
-            research artifacts are not published here.
+            physical facility or measured material performance. Private research
+            artifacts are not published here.
           </p>
         </div>
       </div>

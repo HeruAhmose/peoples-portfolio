@@ -437,7 +437,9 @@ async function auditLivingBlueprint(check, viewport) {
   }
   report.blueprint ??= [];
   report.blueprint.push({ viewport, ...evidence });
-  await capture(viewport === "desktop" ? "desktop-blueprint" : "mobile-blueprint");
+  await capture(
+    viewport === "desktop" ? "desktop-blueprint" : "mobile-blueprint"
+  );
   await evaluate("window.scrollTo(0, 0)");
 }
 
