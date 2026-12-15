@@ -34,3 +34,24 @@ Use culturally grounded Indigenous Foundational Black American narratives and Am
 Record source or generation provenance, license/rights review, native pixel dimensions, actual delivery dimensions and file digests for approved new assets. Test crop, text contrast, caption visibility, lazy load, asset errors, reduced motion, keyboard focus, and desktop/mobile layout. The diagnostic workflow inventories meaningful rendered assets and samples page depth up to 24,000 CSS pixels. It reports omissions and record caps rather than claiming exhaustive coverage. Human visual acceptance, native security inventory, external hosting repairs, authenticated behavior and operational certification remain separate gates. No production changes authorized by this document.
 
 First new hero candidate: TRAI #86, Nu Ta Meri. Reevaluate actual rendered asset after checksum-backed import. Other visual worlds remain pending.
+
+## R19.4 evidence checkpoint — December 15, 2026
+
+Public estate run [49564218453](https://github.com/HeruAhmose/peoples-portfolio/actions/runs/49564218453), artifact 16893815182: 75,258,814 bytes; SHA-256 `6f33c135f4e9c7b64ea23a6b4c9127adee382f97ff9be52079d67b7abea75c6e`. Independent archive CRC and 344/344 internal checksums passed. The report contains 100 browser evaluations, 82 primary evaluations with artwork inventory, 616 artwork records (not unique assets), and 160 additional depth captures. All 82 primary evaluations rendered without automated flags; 16 alternate endpoint evaluations require disposition. TRAI mobile homepage did not reach the bottom; hidden and authenticated states remain excluded. No automatic aesthetic scores assigned.
+
+### Creative release queue
+
+| Property | Priority | First acceptance candidate |
+| --- | --- | --- |
+| TRAI | P0 | Nu Ta Meri artwork and readable editorial hero; MeLaNiNa original campaign; Mela Nation mobility narrative |
+| Peoples | P1 | Founder archive-to-future narrative and stronger section pacing; retain authentic records |
+| Blue-Gold Daily | P1 | Original botanical/product editorial frames through internal sections |
+| Tamerian Materials | P1 | Scientifically qualified macro/micro imagery; preserve measured specimen evidence |
+| TechBridge | P1 | American bridge heritage and human-centered digital access; label illustrative scenes |
+| Queen Califia | P1 | Sovereign Twelve environments; no operational activation or capability claims |
+
+Nu Ta Meri draft #86 retained a 1672 × 941 raster concept rather than claiming native 4K. Current composition refinement head `bd1922d0cd8326f6fd66a8005093640ff79c59e0` requires fresh hosted checks and viewport review.
+
+MeLaNiNa campaign concept has been generated and encoded as WebP locally (1672 × 941 native; 215,924 bytes; SHA-256 `94e97cd1f3facb42a15499d1890b26076bef133c43fa236f22aed3d030792b59`; Git blob `a1edb62f08e7c19b7b584c95a7cbc840cd6e4ec8`). Not imported or deployed at this checkpoint. Preserve the existing Pyramid No Scheme source archive. Require exact byte import, visible AI-generated campaign-concept disclosure (not manufactured garments or actual models), responsive captures, and human creative acceptance. Do not reference a missing asset or replace it with a low-quality preview.
+
+All six properties remain below final acceptance until asset-level review and corresponding tested changes are complete.
