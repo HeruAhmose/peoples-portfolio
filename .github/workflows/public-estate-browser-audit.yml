@@ -10,7 +10,7 @@ permissions:
 jobs:
   public-read-only:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -134,6 +134,94 @@ jobs:
               await fetch(cdp + "/json/close/" + encodeURIComponent(target.id)).catch(() => {});
             } };
           }
+          // Creative evidence is not a numerical aesthetic score. Inventory
+          // rendered artwork, including offscreen/lazy imagery, and preserve
+          // bounded scroll samples for independent human review.
+          async function inspectArtwork(send, site, index, viewport) {
+            const expression = "(" + (() => {
+              const clean = raw => {
+                if (!raw) return "";
+                try {
+                  const u = new URL(raw, location.href);
+                  return /^https?:$/.test(u.protocol) ? u.origin + u.pathname : "[" + u.protocol + "]";
+                } catch { return "[unresolved]"; }
+              };
+              const size = el => {
+                const r = el.getBoundingClientRect();
+                return { width: Math.round(r.width), height: Math.round(r.height), y: Math.round(r.top + scrollY) };
+              };
+              const text = value => (value || "").trim().replace(/\s+/g, " ").slice(0, 240);
+              const items = [];
+              for (const img of document.images) {
+                const d = size(img);
+                if (d.width < 64 || d.height < 48) continue;
+                items.push({ kind: "img", source: clean(img.currentSrc || img.src), ...d, intrinsicWidth: img.naturalWidth, intrinsicHeight: img.naturalHeight, loaded: img.complete && img.naturalWidth > 0, alt: text(img.alt), caption: text(img.closest("figure")?.querySelector("figcaption")?.innerText) });
+              }
+              for (const video of document.querySelectorAll("video")) {
+                const d = size(video);
+                if (d.width < 100 || d.height < 70) continue;
+                items.push({ kind: "video", source: clean(video.currentSrc || video.src), poster: clean(video.poster), ...d, intrinsicWidth: video.videoWidth, intrinsicHeight: video.videoHeight, caption: text(video.closest("figure")?.querySelector("figcaption")?.innerText) });
+              }
+              for (const el of document.querySelectorAll("svg,canvas")) {
+                const d = size(el);
+                if (d.width < 120 || d.height < 80) continue;
+                items.push({ kind: el.tagName.toLowerCase(), source: "", ...d, label: text(el.getAttribute("aria-label") || el.querySelector("title")?.textContent), viewBox: el.getAttribute("viewBox") || "" });
+              }
+              let scanned = 0;
+              for (const el of document.querySelectorAll("body, body *")) {
+                if (++scanned > 12000) break;
+                const d = size(el);
+                if (d.width < 120 || d.height < 80) continue;
+                for (const pseudo of [null, "::before", "::after"]) {
+                  const bg = getComputedStyle(el, pseudo).backgroundImage;
+                  if (!bg || !bg.includes("url(")) continue;
+                  for (const m of bg.matchAll(/url\(["']?(.*?)["']?\)/g)) {
+                    items.push({ kind: "background", source: clean(m[1]), ...d, pseudo: pseudo || "" });
+                  }
+                }
+              }
+              return { items, scanned, height: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0), viewportHeight: innerHeight, scroll: scrollY };
+            }).toString() + ")()";
+            const records = new Map();
+            const frames = [];
+            const evaluate = async expression => (await send("Runtime.evaluate", { expression, returnByValue: true })).result?.value;
+            const first = await evaluate(expression);
+            if (!first) throw new Error("artwork inventory unavailable");
+            // At most 18 scroll samples per page, up to 24,000 CSS px. Report
+            // the actual interval and coverage instead of claiming full depth.
+            const limit = Math.min(24000, Math.max(0, first.height - first.viewportHeight));
+            const interval = Math.max(1, Math.floor(first.viewportHeight * .72));
+            const steps = Math.min(18, Math.ceil(limit / interval) + 1);
+            let last = first;
+            let truncated = false;
+            try {
+              for (let i = 0; i < steps; i++) {
+                const y = steps === 1 ? 0 : Math.round(limit * i / (steps - 1));
+                await evaluate("window.scrollTo({top:" + y + ",behavior:'instant'}); true");
+                await wait(180);
+                const snapshot = await evaluate(expression);
+                if (!snapshot) continue;
+                last = snapshot;
+                for (const item of snapshot.items) {
+                  const key = [item.kind, item.source, item.poster, item.label, item.pseudo, Math.round(item.y / 20), item.width, item.height].join("|");
+                  if (records.size >= 500 && !records.has(key)) { truncated = true; continue; }
+                  const old = records.get(key);
+                  if (!old || item.loaded || !old.loaded) records.set(key, item);
+                }
+                if (i > 0 && (i === Math.round((steps-1)/2) || i === steps-1)) {
+                  const capture = await send("Page.captureScreenshot", { format: "jpeg", quality: 84, captureBeyondViewport: false });
+                  const name = site.id + "-" + index + "-" + viewport.name + "-art-depth-" + i + ".jpg";
+                  writeFileSync(join(out, name), Buffer.from(capture.data, "base64"));
+                  frames.push({ file: name, scrollY: snapshot.scroll });
+                }
+              }
+            } finally {
+              await evaluate("window.scrollTo({top:0,behavior:'instant'}); true");
+              await wait(250);
+            }
+            const assets = [...records.values()];
+            return { review: "PENDING_HUMAN_VISUAL_ACCEPTANCE", assets, frames, sampleCount: steps, maxScroll: limit, finalPageHeight: last.height, bottomSampleReached: last.scroll >= last.height-last.viewportHeight-2, recordLimitReached: truncated, scanLimitReached: last.scanned > 12000, scope: "Rendered public DOM; bounded scroll samples; excludes hidden states, authenticated surfaces, and interaction-only assets." };
+          }
           async function audit(site, route, viewport, index) {
             const url = new URL(route, site.base).href;
             const row = { site: site.id, alias: !!site.alias, route, requested: url, viewport: viewport.name, status: "ERROR", issues: [] };
@@ -250,6 +338,11 @@ jobs:
               const capture = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
               row.screenshot = site.id + "-" + index + "-" + viewport.name + ".png";
               writeFileSync(join(out, row.screenshot), Buffer.from(capture.data, "base64"));
+              if (!site.alias && !nav.errorText && row.http >= 200 && row.http < 400) {
+                row.artwork = await inspectArtwork(send, site, index, viewport);
+                row.artwork.runtimeExceptionsAfterSweep = tab.events.filter(x => x.method === "Runtime.exceptionThrown").length;
+                row.artwork.unloadedImageRecords = row.artwork.assets.filter(x => x.kind === "img" && !x.loaded).length;
+              }
               row.status = row.issues.length ? "REVIEW" : "RENDERED";
             } catch (error) {
               row.issues.push(String(error.message).slice(0, 160));
@@ -277,6 +370,7 @@ jobs:
             }
           }
           report.identicalDesktopBodies = duplicates;
+          report.creativeCoverage = { status: "PENDING_HUMAN_VISUAL_ACCEPTANCE", primaryEvaluationsWithInventory: report.results.filter(x => !x.alias && x.artwork).length, primaryArtworkRecords: report.results.reduce((n,x) => n + (x.artwork?.assets.length || 0),0), extraDepthCaptures: report.results.reduce((n,x) => n + (x.artwork?.frames.length || 0),0), coverageLimitations: report.results.filter(x => x.artwork && (!x.artwork.bottomSampleReached || x.artwork.recordLimitReached || x.artwork.scanLimitReached)).map(x => ({ site:x.site, route:x.route, viewport:x.viewport, bottomSampleReached:x.artwork.bottomSampleReached, recordLimitReached:x.artwork.recordLimitReached, scanLimitReached:x.artwork.scanLimitReached })) };
           report.finished = new Date().toISOString();
           report.summary = { total: report.results.length, rendered: report.results.filter(x => x.status === "RENDERED").length, primaryReview: report.results.filter(x => !x.alias && x.status !== "RENDERED").length, aliasReview: report.results.filter(x => x.alias && x.status !== "RENDERED").length, identicalDesktopBodies: duplicates.length };
           persist();
