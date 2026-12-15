@@ -39,6 +39,7 @@ jobs:
           import { writeFileSync } from "node:fs";
           import { join } from "node:path";
           import { createHash } from "node:crypto";
+          import { lookup } from "node:dns/promises";
 
           const out = process.env.AUDIT_EVIDENCE;
           const cdp = "http://127.0.0.1:9222";
@@ -68,9 +69,18 @@ jobs:
             }
           };
           const sha = value => createHash("sha256").update(value).digest("hex");
-          const report = { schema: "public-estate-audit-v1", started: new Date().toISOString(), sites, viewports, results: [], limits: ["public unauthenticated pages only", "no submissions or clicks", "non-GET/HEAD requests denied", "viewport captures only", "alias findings distinguished from primary endpoints", "no native security dashboard access"] };
+          const report = { schema: "public-estate-audit-v1", started: new Date().toISOString(), sites, viewports, results: [], limits: ["public unauthenticated pages only", "no submissions; only source-verified non-privileged intro skip controls", "non-GET/HEAD requests denied", "viewport captures only", "alias findings distinguished from primary endpoints", "no native security dashboard access"] };
           function persist() {
             writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
+          }
+          report.dns = [];
+          for (const hostname of new Set(sites.map(site => new URL(site.base).hostname))) {
+            try {
+              const addresses = await lookup(hostname, { all: true });
+              report.dns.push({ hostname, addresses });
+            } catch (error) {
+              report.dns.push({ hostname, error: error.code || "lookup-error" });
+            }
           }
           persist();
           async function cdpTab() {
@@ -139,7 +149,10 @@ jobs:
               await send("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: viewport.mobile, screenWidth: viewport.width, screenHeight: viewport.height });
               await send("Emulation.setTouchEmulationEnabled", { enabled: viewport.mobile });
               const nav = await send("Page.navigate", { url });
-              if (nav.errorText) row.issues.push("navigation-error");
+              if (nav.errorText) {
+                row.navigationError = nav.errorText;
+                row.issues.push("navigation-error");
+              }
               const expression = "(" + (() => {
                 const text = (document.body?.innerText || "").trim();
                 return {
@@ -151,7 +164,10 @@ jobs:
                   headings: [...document.querySelectorAll("h1,h2")].filter(x => x.getClientRects().length).slice(0, 12).map(x => (x.innerText || "").trim().slice(0, 150)),
                   width: document.documentElement.clientWidth,
                   scrollWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
-                  brokenImages: [...document.images].filter(x => x.complete && x.naturalWidth === 0 && x.getClientRects().length).length,
+                  brokenImages: [...document.images].filter(x => x.complete && x.naturalWidth === 0 && x.getClientRects().length).map(x => ({ src: x.currentSrc || x.src, alt: x.alt })),
+                  splash: !!document.querySelector("#trai-intro"),
+                  introLabels: [...document.querySelectorAll('[role="dialog"]')].filter(x => x.getClientRects().length).map(x => x.getAttribute("aria-label") || ""),
+                  mainHeadings: [...document.querySelectorAll("main h1, main h2")].filter(x => x.getClientRects().length).slice(0, 12).map(x => (x.innerText || "").trim().slice(0, 150)),
                   anchors: [...document.querySelectorAll("[id]")].map(x => x.id),
                   links: [...document.querySelectorAll("a[href]")].map(x => x.href)
                 };
@@ -165,6 +181,42 @@ jobs:
                 } catch {}
                 await wait(500);
               }
+              // The first pass proved that visible DOM text can be measured
+              // while an opaque introduction still covers the viewport.
+              // Keep initial captures; only use source-reviewed presentation
+              // controls, never operational buttons or arbitrary page links.
+              row.introActions = [];
+              if (!nav.errorText && !site.id.startsWith("queen-califia")) {
+                const initial = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+                row.initialScreenshot = site.id + "-" + index + "-" + viewport.name + "-initial.png";
+                writeFileSync(join(out, row.initialScreenshot), Buffer.from(initial.data, "base64"));
+                const skipExpr = "(" + ((siteId) => {
+                  const visible = b => b.getClientRects().length && !b.disabled;
+                  const splash = document.querySelector('#trai-intro button[aria-label="Skip the introduction"]');
+                  if (splash && visible(splash)) { splash.click(); return "shared-cinematic-skip"; }
+                  const labels = {
+                    peoples: ["Peoples Portfolio cinematic introduction"],
+                    trai: ["TRAI ceremonial introduction", "Manufacturing introduction", "Application Directions introduction", "Energy Harvesting introduction", "Quantum Research introduction"],
+                    tamerian: ["Tamerian cinematic introduction"],
+                    "tamerian-pages": ["Tamerian cinematic introduction"],
+                    techbridge: ["TechBridge Collective opening bridge sequence"]
+                  };
+                  for (const dialog of document.querySelectorAll('[role="dialog"]')) {
+                    if (!(labels[siteId] || []).includes(dialog.getAttribute("aria-label"))) continue;
+                    const button = [...dialog.querySelectorAll('button[type="button"], button:not([type])')].find(b => visible(b) && /^(Skip intro(?: →)?|SKIP TO ENTRY)$/i.test(b.textContent.trim()));
+                    if (button) { button.click(); return dialog.getAttribute("aria-label"); }
+                  }
+                  return null;
+                }).toString() + ")(" + JSON.stringify(site.id) + ")";
+                for (let tries = 0; tries < 24; tries++) {
+                  const checked = await send("Runtime.evaluate", { expression: skipExpr, returnByValue: true });
+                  if (checked.result?.value) row.introActions.push(checked.result.value);
+                  await wait(400);
+                  const snapshot = await send("Runtime.evaluate", { expression, returnByValue: true });
+                  dom = snapshot.result?.value;
+                  if (tries >= 5 && dom && !dom.splash && !dom.introLabels.some(label => /introduction|opening bridge sequence/i.test(label)) && dom.ready === "complete" && dom.bodyLength >= 100) break;
+                }
+              }
               await wait(1200);
               const result = await send("Runtime.evaluate", { expression, returnByValue: true });
               dom = result.result?.value || dom;
@@ -177,7 +229,11 @@ jobs:
               row.bodyLength = dom.bodyLength;
               row.bodyHash = sha(dom.text.replace(/\s+/g, " "));
               row.overflowPixels = Math.max(0, dom.scrollWidth - dom.width);
-              row.brokenImages = dom.brokenImages;
+              row.brokenImages = dom.brokenImages.length;
+              row.brokenImageDetails = dom.brokenImages.map(x => ({ src: cleanUrl(x.src), alt: x.alt.slice(0, 100) }));
+              row.remainingIntroLabels = dom.introLabels;
+              row.mainHeadings = dom.mainHeadings;
+              if (!site.id.startsWith("queen-califia") && (dom.splash || dom.introLabels.some(label => /introduction|opening bridge sequence/i.test(label)))) row.issues.push("intro-obscures-content");
               row.runtimeExceptions = tab.events.filter(x => x.method === "Runtime.exceptionThrown").length;
               row.blockedNonReadOrOffsiteDocuments = tab.blocked();
               row.firstPartyFailedResources = tab.events.filter(x => x.method === "Network.responseReceived" && x.params.response.status >= 400 && cleanUrl(x.params.response.url).startsWith(new URL(site.base).origin + "/")).map(x => ({ path: cleanUrl(x.params.response.url), type: x.params.type, status: x.params.response.status })).slice(0, 40);
