@@ -94,7 +94,7 @@ export default function MaterialsScience({
             unvalidated.
           </p>
         </motion.div>
-        <Photo name="quartz" />
+        <Photo name="quartz" study="tamerian" />
       </section>
 
       {/* Tab Navigation */}

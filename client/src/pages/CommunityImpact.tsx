@@ -45,7 +45,7 @@ export default function CommunityImpact({
             walk-in services are not yet operating.
           </p>
         </motion.div>
-        <Photo name="study" />
+        <Photo name="study" study="bridge" />
       </section>
 
       {/* Mission Statement */}

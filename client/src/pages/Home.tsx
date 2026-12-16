@@ -53,6 +53,14 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
             <button type="button" onClick={() => onNavigate("research")}>
               View research
             </button>
+            <a
+              className="portfolio-studies"
+              href="https://heruahmose.github.io/trai-portfolio/studio/index.html#helm"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              See the design studies ↗
+            </a>
           </nav>
           <details open>
             <summary>How the ventures connect</summary>
