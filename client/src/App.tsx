@@ -10,7 +10,6 @@ import HKAssistant from "./components/HKAssistant";
 import Home from "./pages/Home";
 import PageLoadFallback from "./components/PageLoadFallback";
 import { useAudioSystem } from "./hooks/useAudioSystem";
-import { ParticleBackground } from "./components/AdvancedVisuals";
 
 const MaterialsScience = lazy(() => import("./pages/MaterialsScience"));
 const CommunityImpact = lazy(() => import("./pages/CommunityImpact"));
@@ -41,7 +40,7 @@ function sectionToPath(section: string): string {
 }
 
 const SECTION_TITLES: Record<string, string> = {
-  home: "Jonathan Peoples | Afrofuturistic Cyber Portfolio",
+  home: "Jonathan Peoples | Founder and Inventor",
   materials: "Materials Science | Jonathan Peoples",
   community: "Community Impact | Jonathan Peoples",
   research: "Research Lab | Jonathan Peoples",
@@ -190,16 +189,7 @@ function App() {
                 onAudioToggle={toggleMute}
               />
 
-              <main className="relative z-10 min-h-screen space-bg overflow-x-hidden pt-16">
-                <ParticleBackground className="absolute inset-0" />
-                <div className="cyber-grid-overlay" aria-hidden />
-                <div className="afro-aurora-veil" aria-hidden />
-                <div className="film-grain" aria-hidden />
-                <div className="cyber-vignette" aria-hidden />
-                <div
-                  className="pointer-events-none absolute inset-0 z-[1] scan-effect opacity-[0.12]"
-                  aria-hidden
-                />
+              <main className="relative z-10 min-h-screen portfolio-story overflow-x-hidden pt-16">
                 <div className="relative z-10">
                   <Router
                     activeSection={activeSection}

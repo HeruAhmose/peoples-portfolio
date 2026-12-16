@@ -1,3 +1,4 @@
+import { Photo } from "@/components/Photo";
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useLocation, useSearch } from "wouter";
@@ -58,7 +59,7 @@ export default function MaterialsScience({
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="container mx-auto px-4 py-16">
+      <section className="photo-split container mx-auto px-4 py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -93,6 +94,7 @@ export default function MaterialsScience({
             unvalidated.
           </p>
         </motion.div>
+        <Photo name="quartz" />
       </section>
 
       {/* Tab Navigation */}
