@@ -22,7 +22,7 @@ function pathToSection(loc: string): string {
   const raw = loc.split("?")[0] || "/";
   const path = raw.replace(/\/$/, "") || "/";
   if (path === "/" || path === "") return "home";
-  const seg = path.slice(1).split("/")[0];
+  const seg = path.slice(1);
   if (
     seg === "materials" ||
     seg === "community" ||
@@ -31,7 +31,7 @@ function pathToSection(loc: string): string {
     seg === "timeline"
   )
     return seg;
-  return "home";
+  return "not-found";
 }
 
 function sectionToPath(section: string): string {
@@ -41,6 +41,7 @@ function sectionToPath(section: string): string {
 
 const SECTION_TITLES: Record<string, string> = {
   home: "Jonathan Peoples | Founder and Inventor",
+  "not-found": "Page not found | Jonathan Peoples",
   materials: "Materials Science | Jonathan Peoples",
   community: "Community Impact | Jonathan Peoples",
   research: "Research Lab | Jonathan Peoples",
