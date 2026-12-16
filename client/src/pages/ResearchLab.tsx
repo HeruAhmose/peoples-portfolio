@@ -1,4 +1,5 @@
-﻿import { useEffect } from "react";
+import { Photo } from "@/components/Photo";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { HolographicText } from "@/components/AdvancedVisuals";
@@ -23,7 +24,7 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="container mx-auto px-4 py-16">
+      <section className="photo-split container mx-auto px-4 py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -50,6 +51,7 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
             .
           </p>
         </motion.div>
+        <Photo name="optic" />
       </section>
 
       {/* Featured Publication */}

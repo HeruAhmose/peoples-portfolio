@@ -1,3 +1,4 @@
+import { Photo } from "@/components/Photo";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { HolographicText } from "@/components/AdvancedVisuals";
@@ -53,6 +54,7 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
       data-peoples-founder-journey="v6-prestige"
     >
       <section className="container mx-auto px-4 py-14 md:py-20">
+        <Photo name="ridge" />
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}

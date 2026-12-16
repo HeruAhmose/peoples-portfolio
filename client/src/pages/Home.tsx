@@ -1,27 +1,16 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { HolographicText } from "@/components/AdvancedVisuals";
 import {
-  AnimatedGradientOrb,
   CardFlip3D,
   FloatingBubbles,
-  GlitchFlash,
-  LiquidSwipeWave,
-  LoadingPulse,
-  MorphingBlob,
   ParallaxSection,
-  ParticleBurst,
-  RippleButton,
   ScrollReveal,
   StaggerItem,
   StaggerReveal,
-  SuccessCheckmark,
-  TextReveal,
 } from "@/components/AdvancedVisualEffects";
 import { usePortfolioAnalytics } from "@/hooks/usePortfolioAnalytics";
 import AboutMeSection from "@/components/AboutMeSection";
 import FounderMediaJourney from "@/components/FounderMediaJourney";
-import HeroAfroCyberShell from "@/components/HeroAfroCyberShell";
 import {
   TAMERIAN_PATENT,
   TECHBRIDGE_ROLLOUT,
@@ -45,97 +34,47 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Hero — sovereign Afro × cyber security centerpiece */}
-      <section className="container mx-auto flex flex-col items-center justify-center px-4 py-16 text-center md:py-28">
-        <HeroAfroCyberShell>
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85 }}
-            className="cyber-panel cyber-panel--hero relative max-w-3xl overflow-hidden px-6 pt-10 pb-12 text-center md:px-12 md:pt-14 md:pb-14"
-          >
-            <MorphingBlob className="-top-24 -left-20 h-48 w-48 md:-left-28 md:h-64 md:w-64" />
-            <AnimatedGradientOrb className="-top-32 right-[-20%] h-72 w-72 md:right-[-10%]" />
-            <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
-              <ParticleBurst />
-            </div>
-            <LiquidSwipeWave className="z-[2]" />
-
-            <div className="relative z-10">
-              <div className="pointer-events-none absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-[color:color-mix(in_oklch,var(--afro-gold)_55%,var(--cyan))] to-transparent" />
-              <p className="font-mono text-[10px] tracking-[0.4em] text-cyan-400/85 md:text-xs">
-                FOUNDER WORLD /// LIVING PORTFOLIO
-              </p>
-              <p className="font-hero-display mt-2 text-[10px] font-semibold tracking-[0.2em] text-[color:color-mix(in_oklch,var(--afro-emerald)_78%,white)] md:text-[11px] md:tracking-[0.26em]">
-                SERVICE × INVENTION × SOVEREIGN SYSTEMS
-              </p>
-              <p className="mt-2 font-mono text-[9px] tracking-[0.18em] text-muted-foreground/90 md:text-[10px] md:tracking-[0.22em]">
-                <GlitchFlash>
-                  SOVEREIGN STACK /// ZERO-TRUST VISUAL · CIPHER-ORBIT HUD
-                </GlitchFlash>
-              </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
-                <SuccessCheckmark label="SYSTEMS NOMINAL" />
-                <LoadingPulse className="opacity-80" />
-              </div>
-              <div className="mt-7 space-y-5">
-                <h1 className="font-display text-4xl font-bold tracking-tight md:text-6xl lg:text-7xl">
-                  <HolographicText variant="sovereign" className="font-bold">
-                    JONATHAN PEOPLES
-                  </HolographicText>
-                </h1>
-                <p className="font-hero-display text-sm font-medium tracking-[0.12em] text-foreground/88 md:text-base md:tracking-[0.14em]">
-                  Navy veteran · founder · inventor · systems builder
-                </p>
-                <p className="font-mono text-base tracking-wide text-foreground/90 md:text-xl">
-                  <span className="text-primary">Queen Califia CyberAI</span>
-                  <span className="text-cyan-400/80"> · </span>
-                  <span className="text-foreground/85">Tamerian Materials</span>
-                  <span className="text-fuchsia-400/75"> · </span>
-                  <span className="text-foreground/85">
-                    TechBridge Collective
-                  </span>
-                </p>
-                <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
-                  <TextReveal text="Born in Salisbury and raised in Kannapolis, Jonathan Peoples carries the discipline of football and Navy service into a connected body of work spanning advanced materials, sovereign cybersecurity, AI systems, research, and community technology infrastructure." />
-                </p>
-                <div className="mx-auto max-w-2xl rounded-2xl border border-amber-300/20 bg-amber-300/[0.035] px-4 py-3 text-left shadow-[inset_0_0_28px_rgba(251,191,36,0.025)] md:px-5 md:py-4">
-                  <p className="font-mono text-[9px] tracking-[0.26em] text-amber-200/75">
-                    OPERATING CONSTITUTION
-                  </p>
-                  <p className="mt-2 text-xs leading-relaxed text-foreground/78 md:text-sm">
-                    {SOVEREIGNTY_DOCTRINE} The Mandate of Mistrust keeps that
-                    organism inspectable, evidence-bounded, human-authorized,
-                    and open to reversible intervention.
-                  </p>
-                </div>
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25, duration: 0.75 }}
-                className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center"
-              >
-                <RippleButton
-                  type="button"
-                  onClick={() => onNavigate("materials")}
-                  className="btn-afro-primary font-mono text-xs tracking-[0.2em] md:text-sm"
-                >
-                  EXPLORE MATERIALS SCIENCE
-                </RippleButton>
-                <RippleButton
-                  type="button"
-                  variant="outline"
-                  onClick={() => onNavigate("research")}
-                  className="btn-afro-outline font-mono text-xs tracking-[0.2em] text-primary backdrop-blur-sm hover:border-cyan-400/50 hover:bg-primary/10 md:text-sm"
-                >
-                  VIEW RESEARCH
-                </RippleButton>
-              </motion.div>
-            </div>
-          </motion.div>
-        </HeroAfroCyberShell>
+      <section className="portrait-lead">
+        <div>
+          <p className="portrait-credit">Salisbury, North Carolina</p>
+          <h1>
+            Jonathan <em>Peoples</em>
+          </h1>
+          <p className="portrait-role">Navy veteran · Founder · Inventor</p>
+          <p>
+            Raised in Kannapolis, Jonathan brings the discipline of football and
+            Navy service to his work in materials science, cybersecurity and
+            community technology.
+          </p>
+          <nav aria-label="Explore Jonathan’s work">
+            <button type="button" onClick={() => onNavigate("materials")}>
+              Explore materials science
+            </button>
+            <button type="button" onClick={() => onNavigate("research")}>
+              View research
+            </button>
+          </nav>
+          <details open>
+            <summary>How the ventures connect</summary>
+            <p>
+              {SOVEREIGNTY_DOCTRINE} The Mandate of Mistrust keeps that organism
+              inspectable, evidence-bounded, human-authorized, and open to
+              reversible intervention.
+            </p>
+          </details>
+        </div>
+        <figure>
+          <img
+            src={
+              import.meta.env.BASE_URL +
+              "media/founder/hero/founder-present-portrait.webp"
+            }
+            alt="Jonathan Peoples by a window"
+            width={1024}
+            height={1535}
+            fetchPriority="high"
+          />
+        </figure>
       </section>
 
       <AboutMeSection />
