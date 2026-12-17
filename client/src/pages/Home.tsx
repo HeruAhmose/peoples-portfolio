@@ -63,7 +63,7 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
               See the design studies ↗
             </a>
           </nav>
-          <details>
+          <details open>
             <summary>How the ventures connect</summary>
             <p>
               {SOVEREIGNTY_DOCTRINE} The Mandate of Mistrust keeps that organism
