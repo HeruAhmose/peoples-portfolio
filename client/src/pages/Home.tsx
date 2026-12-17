@@ -60,7 +60,7 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              See the design studies ↗
+              Explore the research artwork ↗
             </a>
           </nav>
           <details open>
@@ -87,9 +87,9 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
       </section>
       <nav className="thread" aria-label="Field notes">
         <div className="thread-head">
-          <p>Field notes</p>
-          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#helm">
-            Studio artwork ↗
+          <p>From the bench to the neighborhood</p>
+          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#mobility">
+            Follow the delivery ↗
           </a>
         </div>
         <div className="thread-cut">
