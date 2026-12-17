@@ -68,7 +68,7 @@ export default function ProjectGallery({ onNavigate }: ProjectGalleryProps) {
               PROJECT GALLERY
             </HolographicText>
           </h1>
-          <Photo name="board" />
+          <Photo name="board" study="helm" />
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
             Each card presents a public project surface, its implementation
             context, and its evidence state. Filter by domain, then flip a card
