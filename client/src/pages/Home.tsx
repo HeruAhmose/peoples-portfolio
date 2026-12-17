@@ -42,9 +42,10 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
           </h1>
           <p className="portrait-role">Navy veteran · Founder · Inventor</p>
           <p>
-            Raised in Kannapolis, Jonathan brings the discipline of football and
-            Navy service to his work in materials science, cybersecurity and
-            community technology.
+            From the football field in Kannapolis to service in the U.S. Navy,
+            Jonathan learned to ask who depends on the person beside them. Today
+            that question follows him into the lab and the neighborhood help
+            desk.
           </p>
           <nav aria-label="Explore Jonathan’s work">
             <button type="button" onClick={() => onNavigate("materials")}>
@@ -59,7 +60,7 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              See the design studies ↗
+              Explore the research artwork ↗
             </a>
           </nav>
           <details open>
@@ -84,6 +85,82 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
           />
         </figure>
       </section>
+      <nav className="thread" aria-label="Field notes">
+        <div className="thread-head">
+          <p>From the bench to the neighborhood</p>
+          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#mobility">
+            Follow the delivery ↗
+          </a>
+        </div>
+        <div className="thread-cut">
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "materials"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/tamerian.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/tamerian.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/tamerian-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>Under the lens</small>
+              <strong>Materials</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "research"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/helm.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/helm.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/helm-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>Ask the question</small>
+              <strong>Research lab</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "community"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/bridge.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/bridge.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/bridge-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>Beside a neighbor</small>
+              <strong>Community</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+        </div>
+      </nav>
 
       <AboutMeSection />
       <FounderMediaJourney />

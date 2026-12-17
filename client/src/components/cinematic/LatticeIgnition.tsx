@@ -20,7 +20,7 @@ type IntroStep = 0 | 1 | 2;
 const STEP_COPY = [
   {
     eyebrow: "CHAPTER 01 · HUMAN ORIGIN",
-    title: "One founder. Seven connected organs.",
+    title: "Jonathan Peoples",
     action: "Ignite the lattice",
   },
   {
@@ -30,7 +30,7 @@ const STEP_COPY = [
   },
   {
     eyebrow: "CHAPTER 03 · FOUNDER WORLD",
-    title: "The human story anchors the living system.",
+    title: "Who gets to use what we build?",
     action: "Enter portfolio",
   },
 ] as const;
@@ -461,6 +461,31 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
       aria-label="Peoples Portfolio cinematic introduction"
       data-peoples-intro-step={step + 1}
     >
+      {step !== 1 && (
+        <div className="origin-exposure" aria-hidden="true">
+          {step === 0 ? (
+            <img
+              alt=""
+              src={
+                import.meta.env.BASE_URL +
+                "media/founder/hero/founder-present-portrait.webp"
+              }
+            />
+          ) : (
+            <img
+              alt=""
+              src={import.meta.env.BASE_URL + "studio/bridge.webp"}
+              sizes="100vw"
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/bridge.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/bridge-uhd.webp 3840w"
+              }
+            />
+          )}
+        </div>
+      )}
       {!glFailed && (
         <canvas
           ref={canvasRef}
@@ -609,7 +634,7 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
       </div>
 
       <div
-        className="absolute inset-x-4 bottom-5 z-10 mx-auto flex max-w-2xl flex-col items-center gap-3 text-center sm:bottom-8"
+        className="origin-text absolute inset-x-4 bottom-5 z-10 mx-auto flex max-w-2xl flex-col items-center gap-3 text-center sm:bottom-8"
         aria-live="polite"
       >
         <div className="rounded-2xl border border-white/10 bg-[#050607]/72 px-4 py-3 shadow-2xl backdrop-blur-xl sm:px-6">
@@ -619,6 +644,13 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
           <p className="mt-1 text-xs leading-relaxed text-[#f3eddf]/75 sm:text-sm">
             {STEP_COPY[step].title}
           </p>
+          {step !== 1 && (
+            <p className="origin-line">
+              {step === 0
+                ? "From American football in Kannapolis to the U.S. Navy. Now an inventor working on materials, cybersecurity and digital access."
+                : "A neighbor wants to submit a job application on her own. The TechBridge help desk is one place the work could reach her."}
+            </p>
+          )}
         </div>
         <button
           ref={actionRef}

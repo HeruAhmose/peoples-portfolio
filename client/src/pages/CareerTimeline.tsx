@@ -54,7 +54,9 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
       data-peoples-founder-journey="v6-prestige"
     >
       <section className="container mx-auto px-4 py-14 md:py-20">
-        <Photo name="ridge" />
+        <div className="journey-view">
+          <Photo name="ridge" />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -178,6 +180,82 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
           </div>
         </div>
       </section>
+      <nav className="thread" aria-label="Field notes">
+        <div className="thread-head">
+          <p>Field notes</p>
+          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#helm">
+            Studio artwork ↗
+          </a>
+        </div>
+        <div className="thread-cut">
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "gallery"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/board-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/board-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/board-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>Selected work</small>
+              <strong>Projects</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "materials"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/tamerian.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/tamerian.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/tamerian-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>Under the lens</small>
+              <strong>Materials</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "community"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/bridge.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/bridge.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/bridge-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>Beside a neighbor</small>
+              <strong>Community</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+        </div>
+      </nav>
 
       <section className="container mx-auto px-4 pb-12">
         <ScrollReveal>
