@@ -47,6 +47,82 @@ export default function CommunityImpact({
         </motion.div>
         <Photo name="study" study="bridge" />
       </section>
+      <nav className="thread" aria-label="Field notes">
+        <div className="thread-head">
+          <p>Field notes</p>
+          <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#helm">
+            Studio artwork ↗
+          </a>
+        </div>
+        <div className="thread-cut">
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "timeline"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/ridge-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/ridge-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/ridge-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>Origins</small>
+              <strong>The journey</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "gallery"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "photography/board-960.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "photography/board-960.webp 960w, " +
+                import.meta.env.BASE_URL +
+                "photography/board-3840.webp 3840w"
+              }
+            />
+            <span>
+              <small>Selected work</small>
+              <strong>Projects</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+          <a
+            className="thread-link"
+            href={import.meta.env.BASE_URL + "research"}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              sizes="(max-width:900px) 100vw, 52vw"
+              src={import.meta.env.BASE_URL + "studio/helm.webp"}
+              srcSet={
+                import.meta.env.BASE_URL +
+                "studio/helm.webp 1672w, " +
+                import.meta.env.BASE_URL +
+                "studio/helm-uhd.webp 3840w"
+              }
+            />
+            <span>
+              <small>Ask the question</small>
+              <strong>Research lab</strong>
+              <i aria-hidden="true">⟶</i>
+            </span>
+          </a>
+        </div>
+      </nav>
 
       {/* Mission Statement */}
       <section className="container mx-auto px-4 py-12 border-t border-border">
