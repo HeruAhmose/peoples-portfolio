@@ -41,6 +41,9 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
             Jonathan <em>Peoples</em>
           </h1>
           <p className="portrait-role">Navy veteran · Founder · Inventor</p>
+          <a className="founder-archive-link" href="#founder-archive">
+            Founder archive <span aria-hidden="true">↓</span>
+          </a>
           <nav aria-label="Explore Jonathan’s work">
             <button type="button" onClick={() => onNavigate("materials")}>
               Explore materials science
@@ -57,14 +60,6 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
               Explore the research artwork ↗
             </a>
           </nav>
-          <details open>
-            <summary>How the ventures connect</summary>
-            <p>
-              {SOVEREIGNTY_DOCTRINE} The Mandate of Mistrust keeps that organism
-              inspectable, evidence-bounded, human-authorized, and open to
-              reversible intervention.
-            </p>
-          </details>
         </div>
         <figure>
           <img
@@ -79,6 +74,15 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
           />
         </figure>
       </section>
+      <FounderMediaJourney />
+      <details className="founder-doctrine" open>
+        <summary>How the ventures connect</summary>
+        <p>
+          {SOVEREIGNTY_DOCTRINE} The Mandate of Mistrust keeps that organism
+          inspectable, evidence-bounded, human-authorized, and open to
+          reversible intervention.
+        </p>
+      </details>
       <nav className="thread" aria-label="Field notes">
         <div className="thread-head">
           <p>Explore the work</p>
@@ -154,7 +158,6 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
       </nav>
 
       <AboutMeSection />
-      <FounderMediaJourney />
 
       {/* Portfolio Sections Preview — parallax + 3D flip nodes */}
       <section className="container mx-auto px-4 py-16 md:py-20">
