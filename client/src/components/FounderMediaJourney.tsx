@@ -522,17 +522,42 @@ export default function FounderMediaJourney() {
                     : "md:grid-cols-2"
                 }`}
               >
-                {assets.map((asset, index) => (
-                  <MediaCard
-                    key={asset.id}
-                    asset={asset}
-                    index={index}
-                    onOpen={(selected, trigger) => {
-                      returnFocusRef.current = trigger;
-                      setOpenAsset(selected);
-                    }}
-                  />
-                ))}
+                {assets.map((asset, index) => {
+                  const card = (
+                    <MediaCard
+                      key={asset.id}
+                      asset={asset}
+                      index={index}
+                      onOpen={(selected, trigger) => {
+                        returnFocusRef.current = trigger;
+                        setOpenAsset(selected);
+                      }}
+                    />
+                  );
+                  if (chapter === "present" && asset.id === "npower-podium") {
+                    return (
+                      <div
+                        key={asset.id}
+                        className="grid min-w-0 gap-2 md:col-span-2"
+                      >
+                        {card}
+                        <a
+                          href="https://techbridge-collective.org/about#crossing-title"
+                          className="flex min-h-12 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-cyan-200/20 bg-[#07111a] px-4 py-2 text-cyan-100 transition-colors hover:border-cyan-200/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
+                        >
+                          <span className="text-sm font-semibold">
+                            TechBridge · The Crossing
+                          </span>
+                          <span className="text-xs text-white/70">
+                            Proposed Concord pilot{" "}
+                            <span aria-hidden="true">↗</span>
+                          </span>
+                        </a>
+                      </div>
+                    );
+                  }
+                  return card;
+                })}
               </div>
               <div className="mt-5 overflow-hidden rounded-2xl border border-white/8 bg-white/[0.02] p-5">
                 <p className="font-mono text-[8px] tracking-[0.22em] text-amber-200/68">
