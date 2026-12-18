@@ -37,9 +37,7 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
             </HolographicText>
           </h1>
           <p className="text-xl text-foreground/80 max-w-2xl">
-            Preprint publications, experimental validation frameworks, and
-            scientific hypothesis development — companion to the public Tamerian
-            Materials narrative at{" "}
+            Research companion to{" "}
             <a
               href="https://tamerian-materials.com/"
               target="_blank"
@@ -78,7 +76,6 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
               }
             />
             <span>
-              <small>Under the lens</small>
               <strong>Materials</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -100,7 +97,6 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
               }
             />
             <span>
-              <small>Selected work</small>
               <strong>Projects</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -122,7 +118,6 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
               }
             />
             <span>
-              <small>Origins</small>
               <strong>The journey</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -533,10 +528,6 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
               <h3 className="font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
                 Patent claims explorer
               </h3>
-              <p className="text-sm text-muted-foreground">
-                Open the interactive 25-claim explorer under Materials → Patent
-                Claims.
-              </p>
             </Link>
             <a
               href="#experimental-validation-program"

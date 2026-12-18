@@ -40,8 +40,7 @@ export default function CommunityImpact({
             </HolographicText>
           </h1>
           <p className="text-xl text-foreground/80 max-w-2xl">
-            A planned Digital Navigator hub model for building access, dignity,
-            and opportunity across the Triangle. The public design is standing;
+            A planned Digital Navigator hub model;
             walk-in services are not yet operating.
           </p>
         </motion.div>
@@ -72,7 +71,6 @@ export default function CommunityImpact({
               }
             />
             <span>
-              <small>Origins</small>
               <strong>The journey</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -94,7 +92,6 @@ export default function CommunityImpact({
               }
             />
             <span>
-              <small>Selected work</small>
               <strong>Projects</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -116,7 +113,6 @@ export default function CommunityImpact({
               }
             />
             <span>
-              <small>Ask the question</small>
               <strong>Research lab</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -413,12 +409,10 @@ export default function CommunityImpact({
           className="text-center max-w-2xl mx-auto"
         >
           <h2 className="text-3xl font-bold text-foreground mb-6">
-            Ready to Cross the Bridge?
+            TechBridge resources
           </h2>
           <p className="text-foreground/80 mb-8">
-            Explore the public help guide, propose a future host site, or
-            discuss a pilot partnership. TechBridge does not currently advertise
-            active walk-in hub hours.
+            TechBridge does not currently advertise active walk-in hub hours.
           </p>
           <div className="flex flex-col sm:flex-wrap sm:flex-row gap-4 justify-center">
             <a

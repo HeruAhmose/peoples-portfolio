@@ -41,12 +41,6 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
             Jonathan <em>Peoples</em>
           </h1>
           <p className="portrait-role">Navy veteran · Founder · Inventor</p>
-          <p>
-            From the football field in Kannapolis to service in the U.S. Navy,
-            Jonathan learned to ask who depends on the person beside them. Today
-            that question follows him into the lab and the neighborhood help
-            desk.
-          </p>
           <nav aria-label="Explore Jonathan’s work">
             <button type="button" onClick={() => onNavigate("materials")}>
               Explore materials science
@@ -87,7 +81,7 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
       </section>
       <nav className="thread" aria-label="Field notes">
         <div className="thread-head">
-          <p>From the bench to the neighborhood</p>
+          <p>Explore the work</p>
           <a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#mobility">
             Follow the delivery ↗
           </a>
@@ -110,7 +104,6 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
               }
             />
             <span>
-              <small>Under the lens</small>
               <strong>Materials</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -132,7 +125,6 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
               }
             />
             <span>
-              <small>Ask the question</small>
               <strong>Research lab</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -154,7 +146,6 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
               }
             />
             <span>
-              <small>Beside a neighbor</small>
               <strong>Community</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -172,7 +163,7 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
             <FloatingBubbles className="rounded-[2rem] opacity-90" />
             <ScrollReveal>
               <p className="font-hero-display text-center text-[11px] font-semibold tracking-[0.28em] text-muted-foreground mb-10 md:text-xs">
-                SECTOR MAP /// SELECT NODE
+                PROJECTS
               </p>
             </ScrollReveal>
             <div className="relative z-10 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
@@ -188,8 +179,7 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
                 {
                   id: "gallery",
                   title: "3D Project Gallery",
-                  description:
-                    "Flip cards, live search, category filters, and three sort modes — six builds",
+                  description: "",
                   icon: "⎔",
                 },
                 {
@@ -210,7 +200,7 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
                   id: "community",
                   title: "TechBridge Collective",
                   description:
-                    "Planned Triangle Digital Navigator hub model — designed, not yet operating",
+                    "Planned Digital Navigator hubs · Not yet operating",
                   icon: "◇",
                 },
                 {
@@ -243,9 +233,11 @@ export default function Home({ activeSection, onNavigate }: HomeProps) {
                       <h3 className="font-display mb-2 text-sm font-semibold tracking-wide text-foreground md:text-base">
                         {section.title}
                       </h3>
-                      <p className="text-left text-xs leading-relaxed text-muted-foreground md:text-sm">
-                        {section.description}
-                      </p>
+                      {section.description && (
+                        <p className="text-left text-xs leading-relaxed text-muted-foreground md:text-sm">
+                          {section.description}
+                        </p>
+                      )}
                     </div>
                   }
                   back={

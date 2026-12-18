@@ -76,41 +76,17 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
           />
           <div className="relative grid gap-8 p-5 md:grid-cols-[1.03fr_.97fr] md:p-10 lg:p-12">
             <div className="flex flex-col justify-center">
-              <p className="font-mono text-[10px] tracking-[0.36em] text-cyan-300/80 md:text-xs">
-                LINEAGE ENGINE /// SERVICE → INVENTION → SYSTEMS
-              </p>
               <h1 className="font-display mt-5 text-4xl font-black tracking-tight md:text-6xl lg:text-7xl">
                 <HolographicText variant="sovereign" className="font-black">
                   FOUNDER JOURNEY
                 </HolographicText>
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-foreground/75 md:text-lg">
-                A life organized around service, systems, and civilization-scale
-                design — from Kannapolis and Navy service into advanced
-                materials, sovereign intelligence, digital equity, and the
-                connected TRAI organism.
-              </p>
-              <div className="mt-8 grid max-w-xl grid-cols-3 gap-2">
-                {["SERVICE", "INVENTION", "SOVEREIGNTY"].map((label, index) => (
-                  <div
-                    key={label}
-                    className="rounded-xl border border-white/10 bg-white/[0.025] px-3 py-3"
-                  >
-                    <div className="font-mono text-[9px] tracking-[0.2em] text-primary/75">
-                      0{index + 1}
-                    </div>
-                    <div className="mt-1 font-mono text-[9px] tracking-[0.14em] text-foreground/80 md:text-[10px]">
-                      {label}
-                    </div>
-                  </div>
-                ))}
-              </div>
               <button
                 type="button"
                 onClick={() => onNavigate("home")}
                 className="mt-8 w-fit rounded-full border border-cyan-300/25 bg-cyan-300/[0.04] px-5 py-2.5 font-mono text-[9px] tracking-[0.2em] text-primary transition hover:border-cyan-200/55 hover:bg-cyan-300/[0.08]"
               >
-                ← RETURN TO FOUNDER WORLD
+                ← RETURN HOME
               </button>
             </div>
 
@@ -205,7 +181,6 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
               }
             />
             <span>
-              <small>Selected work</small>
               <strong>Projects</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -227,7 +202,6 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
               }
             />
             <span>
-              <small>Under the lens</small>
               <strong>Materials</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -249,7 +223,6 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
               }
             />
             <span>
-              <small>Beside a neighbor</small>
               <strong>Community</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -285,10 +258,7 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
                     transition={{ delay: reduce ? 0 : index * 0.05 }}
                     className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025] p-5"
                   >
-                    <div className="font-mono text-[9px] tracking-[0.22em] text-primary/70">
-                      VECTOR 0{index + 1}
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-foreground/82">
+                    <p className="text-sm leading-relaxed text-foreground/82">
                       {line}
                     </p>
                   </motion.div>
