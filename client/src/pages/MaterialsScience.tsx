@@ -72,9 +72,8 @@ export default function MaterialsScience({
             </HolographicText>
           </h1>
           <p className="font-mono text-lg tracking-wide text-primary">
-            Tamerian Materials ·{" "}
-            {TAMERIAN_PATENT.publicStatus} · {TAMERIAN_PATENT.filedDate} ·{" "}
-            {TAMERIAN_PATENT.claimCount} claims
+            Tamerian Materials · {TAMERIAN_PATENT.publicStatus} ·{" "}
+            {TAMERIAN_PATENT.filedDate} · {TAMERIAN_PATENT.claimCount} claims
           </p>
           <p className="text-xl text-foreground/80 max-w-2xl">
             Bio-derived multifunctional composites for self-powered sensing. The
