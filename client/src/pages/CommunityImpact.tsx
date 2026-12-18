@@ -40,8 +40,8 @@ export default function CommunityImpact({
             </HolographicText>
           </h1>
           <p className="text-xl text-foreground/80 max-w-2xl">
-            A planned Digital Navigator hub model;
-            walk-in services are not yet operating.
+            A planned Digital Navigator hub model.{" "}
+            <span>Local walk-in services are not yet operating.</span>
           </p>
         </motion.div>
         <Photo name="study" study="bridge" />
