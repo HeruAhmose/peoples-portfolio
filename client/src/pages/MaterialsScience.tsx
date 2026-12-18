@@ -72,9 +72,8 @@ export default function MaterialsScience({
             </HolographicText>
           </h1>
           <p className="font-mono text-lg tracking-wide text-primary">
-            Tamerian Materials — Where Carbon Meets Crystal ·{" "}
-            {TAMERIAN_PATENT.publicStatus} · {TAMERIAN_PATENT.filedDate} ·{" "}
-            {TAMERIAN_PATENT.claimCount} claims
+            Tamerian Materials · {TAMERIAN_PATENT.publicStatus} ·{" "}
+            {TAMERIAN_PATENT.filedDate} · {TAMERIAN_PATENT.claimCount} claims
           </p>
           <p className="text-xl text-foreground/80 max-w-2xl">
             Bio-derived multifunctional composites for self-powered sensing. The
@@ -89,9 +88,7 @@ export default function MaterialsScience({
             >
               tamerian-materials.com
             </a>
-            ). This section pairs that public story with the AMC research
-            framing and claim explorer; integrated performance remains
-            unvalidated.
+            ); integrated performance remains unvalidated.
           </p>
         </motion.div>
         <Photo name="quartz" study="tamerian" />
@@ -121,7 +118,6 @@ export default function MaterialsScience({
               }
             />
             <span>
-              <small>Ask the question</small>
               <strong>Research lab</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -143,7 +139,6 @@ export default function MaterialsScience({
               }
             />
             <span>
-              <small>Beside a neighbor</small>
               <strong>Community</strong>
               <i aria-hidden="true">⟶</i>
             </span>
@@ -165,7 +160,6 @@ export default function MaterialsScience({
               }
             />
             <span>
-              <small>Selected work</small>
               <strong>Projects</strong>
               <i aria-hidden="true">⟶</i>
             </span>

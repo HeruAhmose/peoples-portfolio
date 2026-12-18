@@ -12,10 +12,6 @@ export default function NotFound() {
           404 &nbsp; / &nbsp; JONATHAN PEOPLES
         </p>
         <h1 className="text-5xl text-[#fff8ef] sm:text-7xl">Page not found</h1>
-        <p className="mt-5 max-w-sm text-base leading-relaxed text-[#f6f1e8]">
-          This link may have changed. You can find Jonathan’s work in the
-          project gallery or return to his portfolio.
-        </p>
         <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
           <button
             type="button"
