@@ -42,6 +42,9 @@ const routes = [
     path: "research",
     required: [
       "RESEARCH LAB",
+      "Aether Genesis",
+      "Physical validation remains open.",
+      "measured material performance or document a built",
       "Preprint — Not peer reviewed",
       "No system-level performance data are reported",
     ],
