@@ -130,6 +130,35 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
         </div>
       </nav>
 
+      <section
+        id="aether-genesis"
+        aria-labelledby="aether-genesis-title"
+        className="container mx-auto border-t border-border px-4 py-16"
+      >
+        <div className="max-w-3xl space-y-5 border-l border-primary/40 pl-5 md:pl-8">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">
+            Computational research · In development
+          </p>
+          <h2
+            id="aether-genesis-title"
+            className="font-display text-3xl font-bold tracking-tight md:text-5xl"
+          >
+            Aether Genesis
+          </h2>
+          <p className="text-lg leading-relaxed text-foreground/85">
+            Aether Genesis uses numerical models and visualizations to examine
+            how geometry and material properties could shape a system’s
+            response. The models give us a way to test assumptions before
+            designing a physical experiment.
+          </p>
+          <p className="text-sm leading-relaxed text-foreground/75">
+            Physical validation remains open. These computational studies do not
+            establish measured material performance or document a built
+            facility.
+          </p>
+        </div>
+      </section>
+
       {/* Featured Publication */}
       <section className="container mx-auto px-4 py-16 border-t border-border">
         <motion.div
