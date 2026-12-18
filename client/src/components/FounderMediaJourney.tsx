@@ -400,7 +400,10 @@ export default function FounderMediaJourney() {
 
   return (
     <section
-      className="container mx-auto px-4 py-16 md:py-24"
+      id="founder-archive"
+      aria-labelledby="founder-archive-title"
+      tabIndex={-1}
+      className="container mx-auto px-4 pt-9 pb-16 md:pt-14 md:pb-24"
       data-founder-media-journey="v5.5.4"
     >
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-cyan-300/12 bg-[#030711]/82 p-4 shadow-[0_40px_120px_-70px_rgba(34,211,238,.8)] backdrop-blur-xl md:p-8">
@@ -426,36 +429,18 @@ export default function FounderMediaJourney() {
         />
 
         <div className="relative z-10">
-          <p className="font-mono text-[9px] tracking-[0.34em] text-cyan-300/72 md:text-[10px]">
-            LIVING ARCHIVE /// FOUNDER JOURNEY
+          <h2
+            id="founder-archive-title"
+            className="font-display text-3xl font-black tracking-tight text-white md:text-5xl"
+          >
+            Founder archive
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-white/68 md:text-base">
+            Salisbury and Kannapolis roots, football and track, Navy service,
+            technology and cybersecurity training, family, and partnership.
           </p>
 
-          <div className="mt-3 grid gap-5 lg:grid-cols-[1fr_.48fr] lg:items-end">
-            <div>
-              <h2 className="font-display text-3xl font-black tracking-tight text-white md:text-5xl">
-                A life behind the systems
-              </h2>
-              <p className="mt-4 max-w-3xl text-sm leading-7 text-white/68 md:text-base">
-                Before the systems came a sequence of environments that trained
-                different forms of attention: Salisbury and Kannapolis roots;
-                football and track under pressure; Navy service; deliberate
-                technology and cybersecurity training; family, partnership, and
-                the work of building now.
-              </p>
-            </div>
-
-            <div className="lg:text-right">
-              <p className="font-mono text-[8px] tracking-[0.22em] text-amber-200/55">
-                DOCUMENTARY PRINCIPLE
-              </p>
-              <p className="mt-2 text-xs leading-6 text-white/45">
-                Context first. Interpretation second. The images remain the
-                evidence.
-              </p>
-            </div>
-          </div>
-
-          <div className="relative mt-8">
+          <div className="relative mt-5">
             <div
               className="pointer-events-none absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-amber-200/16 to-transparent"
               aria-hidden
@@ -528,17 +513,8 @@ export default function FounderMediaJourney() {
                     }
               }
               transition={{ duration: reduceMotion ? 0.12 : 0.5 }}
-              className="mt-7"
+              className="mt-4"
             >
-              <div className="mb-5 overflow-hidden rounded-2xl border border-white/8 bg-white/[0.02] p-5">
-                <p className="font-mono text-[8px] tracking-[0.22em] text-amber-200/68">
-                  {chapterMeta.signal}
-                </p>
-                <p className="mt-2 max-w-4xl text-sm leading-relaxed text-white/66">
-                  {chapterMeta.description}
-                </p>
-              </div>
-
               <div
                 className={`grid gap-4 ${
                   assets.length >= 4
@@ -557,6 +533,14 @@ export default function FounderMediaJourney() {
                     }}
                   />
                 ))}
+              </div>
+              <div className="mt-5 overflow-hidden rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+                <p className="font-mono text-[8px] tracking-[0.22em] text-amber-200/68">
+                  {chapterMeta.signal}
+                </p>
+                <p className="mt-2 max-w-4xl text-sm leading-relaxed text-white/66">
+                  {chapterMeta.description}
+                </p>
               </div>
             </motion.div>
           </AnimatePresence>
