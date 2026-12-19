@@ -1486,11 +1486,15 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
         '<path d="M323 472V262l111 31 166 109 166-109 111-31v210l-113 23-164 31-164-31z" fill="url(#obs-metal)" stroke-width="5"/><path d="M600 402v124M342 291q130 13 239 131m-222-102q132 19 222 117m-228-88q133 18 228 103m278-161q-130 13-239 131m222-102q-132 19-222 117m228-88q-133 18-228 103" stroke-width="3"/>',
       foundation:
         '<path d="M352 492V347l248-148 248 148v145zM406 491V381l194-117 194 117v111M600 199v66m-248 82 53 34m443-34-54 34" fill="url(#obs-metal)" stroke-width="5"/><path d="M599 487v-92m0 53q-60-3-73-55 49 7 73 55zm0-9q61-12 73-66-51 12-73 66zM415 508h370" stroke-width="4"/>',
-      trai:
-        '<path d="M454 280l146-83 146 83v170l-146 83-146-83zM493 301l107-60 107 60v129l-107 61-107-61zM600 241v249m-106-59 212-130m-212 0 212 130" fill="url(#obs-metal)" stroke-width="5"/><circle cx="600" cy="366" r="64" stroke-width="4"/>',
+      trai: '<path d="M454 280l146-83 146 83v170l-146 83-146-83zM493 301l107-60 107 60v129l-107 61-107-61zM600 241v249m-106-59 212-130m-212 0 212 130" fill="url(#obs-metal)" stroke-width="5"/><circle cx="600" cy="366" r="64" stroke-width="4"/>',
     };
-    var silhouette = Object.prototype.hasOwnProperty.call(art, id) ? art[id] : art.trai;
-    return '<svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-portal-scene="' + escapeHtml(id) + '">' +
+    var silhouette = Object.prototype.hasOwnProperty.call(art, id)
+      ? art[id]
+      : art.trai;
+    return (
+      '<svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-portal-scene="' +
+      escapeHtml(id) +
+      '">' +
       '<defs><radialGradient id="obs-light" cx="50%" cy="43%" r="62%"><stop stop-color="currentColor" stop-opacity=".41"/><stop offset=".56" stop-color="currentColor" stop-opacity=".09"/><stop offset="1" stop-color="#080e14"/></radialGradient>' +
       '<linearGradient id="obs-metal" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="#090e13"/></linearGradient>' +
       '<linearGradient id="obs-edge" x2="0" y2="1"><stop stop-color="#e6d1a8"/><stop offset=".34" stop-color="currentColor"/><stop offset="1" stop-color="#5e4937"/></linearGradient>' +
@@ -1503,48 +1507,89 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
       '<path d="M251 498V339a349 349 0 0 1 698 0v159" stroke-width="4" opacity=".54"/><path d="M280 496V344a320 320 0 0 1 640 0v152" opacity=".36"/>' +
       '<path d="M278 501l-37 23m681-23 37 23M186 506h828M306 578h588"/><path d="M594 68h12m-6-6v12M198 497h31m742 0h31" stroke-width="5"/></g>' +
       '<g fill="none" stroke="currentColor" stroke-opacity=".25"><circle cx="600" cy="300" r="230" stroke-dasharray="2 15"/><path d="M600 106v31m0 291v44M351 303h49m400 0h49"/></g>' +
-      '<g class="trai-v5-engraving" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' + silhouette + '</g>' +
+      '<g class="trai-v5-engraving" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+      silhouette +
+      "</g>" +
       '<g fill="currentColor"><circle cx="600" cy="69" r="4"/><circle cx="229" cy="506" r="3"/><circle cx="971" cy="506" r="3"/></g>' +
-      '<rect width="1200" height="640" fill="url(#obs-shadow)" opacity=".5" pointer-events="none"/></svg>';
+      '<rect width="1200" height="640" fill="url(#obs-shadow)" opacity=".5" pointer-events="none"/></svg>'
+    );
   }
 
   function observatoryPlate(id) {
     var photos = {
-      tamerian: ["quartz", "Quartz crystal photograph · illustrative, not a Tamerian specimen", "50% 53%"],
-      bluegold: ["saffron", "Saffron photograph · ingredient reference, not a Blue-Gold product", "53% 48%"],
-      califia: ["board", "Motherboard photograph · illustrative, not QC infrastructure", "55% 48%"],
-      mela: ["mobility", "Traffic photograph · illustrative, not a Mela Nation operation", "50% 57%"],
-      peoples: ["study", "Reading room photograph · atmosphere, not the founder’s workplace", "55% 46%"],
-      foundation: ["stacks", "Library photograph · atmosphere, not a Foundation site", "51% 47%"],
+      tamerian: [
+        "quartz",
+        "Quartz crystal photograph · illustrative, not a Tamerian specimen",
+        "50% 53%",
+      ],
+      bluegold: [
+        "saffron",
+        "Saffron photograph · ingredient reference, not a Blue-Gold product",
+        "53% 48%",
+      ],
+      califia: [
+        "board",
+        "Motherboard photograph · illustrative, not QC infrastructure",
+        "55% 48%",
+      ],
+      mela: [
+        "mobility",
+        "Traffic photograph · illustrative, not a Mela Nation operation",
+        "50% 57%",
+      ],
+      peoples: [
+        "study",
+        "Reading room photograph · atmosphere, not the founder’s workplace",
+        "55% 46%",
+      ],
+      foundation: [
+        "stacks",
+        "Library photograph · atmosphere, not a Foundation site",
+        "51% 47%",
+      ],
     };
     var base = new URL("https://heruahmose.github.io/trai-portfolio/");
     var entry = photos[id];
-    if (entry) return {
-      stem: new URL("photography/" + entry[0] + "-", base).href,
-      widths: [960, 1920, 3840],
-      caption: entry[1], focus: entry[2],
-      credit: new URL("photography/credits.html#" + entry[0], base).href,
-      creditLabel: "Photo credit",
-    };
-    if (id === "techbridge") return {
-      stem: "https://techbridge-collective.org/photography/viaduct-",
-      widths: [960, 1920],
-      caption: "Linn Cove Viaduct · Adam Chivers, CC BY-SA 4.0 · not a TechBridge site",
-      focus: "53% 52%", credit: "https://techbridge-collective.org/photography/credits.html#viaduct",
-      creditLabel: "Photo credit",
-    };
-    if (id === "melanina") return {
-      stem: new URL("media/melanina/root-and-seam-", base).href, widths: [768, 1440, 3840],
-      caption: "Root & Seam · native 4K design render, not a manufactured sample",
-      focus: "64% 48%", credit: new URL("melanina/#root-and-seam", base).href,
-      creditLabel: "Design source",
-    };
-    if (id === "trai") return {
-      stem: new URL("media/cinematic/atlas-", base).href, widths: [768, 1440, 3840],
-      caption: "Sovereignty Atlas · native 4K Blender concept render, not a measured system",
-      focus: "50% 50%", credit: "https://heruahmose.github.io/trai-portfolio/#atlas-render",
-      creditLabel: "Atlas source",
-    };
+    if (entry)
+      return {
+        stem: new URL("photography/" + entry[0] + "-", base).href,
+        widths: [960, 1920, 3840],
+        caption: entry[1],
+        focus: entry[2],
+        credit: new URL("photography/credits.html#" + entry[0], base).href,
+        creditLabel: "Photo credit",
+      };
+    if (id === "techbridge")
+      return {
+        stem: "https://techbridge-collective.org/photography/viaduct-",
+        widths: [960, 1920],
+        caption:
+          "Linn Cove Viaduct · Adam Chivers, CC BY-SA 4.0 · not a TechBridge site",
+        focus: "53% 52%",
+        credit:
+          "https://techbridge-collective.org/photography/credits.html#viaduct",
+        creditLabel: "Photo credit",
+      };
+    if (id === "melanina")
+      return {
+        stem: new URL("media/melanina/root-and-seam-", base).href,
+        widths: [768, 1440, 3840],
+        caption:
+          "Root & Seam · native 4K design render, not a manufactured sample",
+        focus: "64% 48%",
+        credit: new URL("melanina/#root-and-seam", base).href,
+        creditLabel: "Design source",
+      };
+    if (id === "trai")
+      return {
+        stem: new URL("media/cinematic/atlas-", base).href,
+        widths: [768, 1440, 3840],
+        caption:
+          "Sovereignty Atlas · native 4K Blender concept render, not a measured system",
+        focus: "50% 50%",
+        credit: "https://heruahmose.github.io/trai-portfolio/#atlas-render",
+        creditLabel: "Atlas source",
+      };
     return null;
   }
 
@@ -1561,19 +1606,36 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
     image.style.setProperty("--obs-photo-focus", plate.focus);
-    image.addEventListener("load", function () {
-      if (state.selected !== world || !viewport.contains(image)) return;
-      image.decode().then(function () {
-        if (state.selected !== world || !viewport.contains(image) || !image.naturalWidth) return;
-        viewport.dataset.photo = "true";
-        var label = state.dialog.querySelector(".trai-v5-plate-credit");
-        if (label) label.hidden = false;
-      }).catch(function () {
-        // The engraved, source-independent SVG remains the full view.
-      });
-    }, { once: true });
-    image.sizes = "(max-width: 760px) 100vw, (min-width: 1700px) calc(100vw - 22rem), 80vw";
-    image.srcset = plate.widths.map(function (w) { return plate.stem + w + ".webp " + w + "w"; }).join(", ");
+    image.addEventListener(
+      "load",
+      function () {
+        if (state.selected !== world || !viewport.contains(image)) return;
+        image
+          .decode()
+          .then(function () {
+            if (
+              state.selected !== world ||
+              !viewport.contains(image) ||
+              !image.naturalWidth
+            )
+              return;
+            viewport.dataset.photo = "true";
+            var label = state.dialog.querySelector(".trai-v5-plate-credit");
+            if (label) label.hidden = false;
+          })
+          .catch(function () {
+            // The engraved, source-independent SVG remains the full view.
+          });
+      },
+      { once: true }
+    );
+    image.sizes =
+      "(max-width: 760px) 100vw, (min-width: 1700px) calc(100vw - 22rem), 80vw";
+    image.srcset = plate.widths
+      .map(function (w) {
+        return plate.stem + w + ".webp " + w + "w";
+      })
+      .join(", ");
     image.src = plate.stem + plate.widths[0] + ".webp";
     viewport.prepend(image);
   }
@@ -1583,8 +1645,14 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
     var list = state.dialog.querySelector(".trai-v5-worlds");
     var selected = list.querySelector('[aria-pressed="true"]');
     if (!selected) return;
-    list.scrollTo({ left: list.scrollLeft + selected.getBoundingClientRect().left -
-      list.getBoundingClientRect().left - 3, behavior: "instant" });
+    list.scrollTo({
+      left:
+        list.scrollLeft +
+        selected.getBoundingClientRect().left -
+        list.getBoundingClientRect().left -
+        3,
+      behavior: "instant",
+    });
   }
 
   function buildPortal() {
@@ -1644,8 +1712,12 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
     shell.querySelectorAll("[data-index-step]").forEach(function (control) {
       control.addEventListener("click", function () {
         var choices = Array.from(list.querySelectorAll("[data-world-id]"));
-        var index = choices.findIndex(function (item) { return item.dataset.worldId === state.selected.id; });
-        var next = (index + Number(control.dataset.indexStep) + choices.length) % choices.length;
+        var index = choices.findIndex(function (item) {
+          return item.dataset.worldId === state.selected.id;
+        });
+        var next =
+          (index + Number(control.dataset.indexStep) + choices.length) %
+          choices.length;
         selectWorld(choices[next].dataset.worldId);
       });
     });

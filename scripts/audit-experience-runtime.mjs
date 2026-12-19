@@ -264,6 +264,17 @@ try {
     cdp,
     `!!document.querySelector('dialog.trai-v5-dialog[open]')`
   );
+  await waitForEval(
+    cdp,
+    `(() => {
+      const portal = document.querySelector('dialog.trai-v5-observatory[open]');
+      const selected = portal?.querySelector('.trai-v5-world[aria-pressed="true"]');
+      const scene = portal?.querySelector('svg[data-portal-scene]');
+      return portal?.querySelector('#trai-v5-title')?.textContent === 'The Observatory' &&
+        portal.querySelector('.trai-v5-head__kicker')?.textContent === 'WORLD PORTAL / THE LIVING BLUEPRINT' &&
+        !!selected?.dataset.worldId && scene?.dataset.portalScene === selected.dataset.worldId;
+    })()`
+  );
   await cdp.send("Input.dispatchKeyEvent", {
     type: "keyDown",
     key: "Escape",
