@@ -10,6 +10,7 @@ import HKAssistant from "./components/HKAssistant";
 import Home from "./pages/Home";
 import PageLoadFallback from "./components/PageLoadFallback";
 import { useAudioSystem } from "./hooks/useAudioSystem";
+import { consumeFreshPeoplesPortalArrival } from "./lib/worldPortalArrival";
 
 const MaterialsScience = lazy(() => import("./pages/MaterialsScience"));
 const CommunityImpact = lazy(() => import("./pages/CommunityImpact"));
@@ -127,7 +128,9 @@ function App() {
     try {
       const seen = sessionStorage.getItem("trai_ignition_seen") === "1";
       sessionStorage.setItem("trai_ignition_seen", "1");
-      return seen;
+      const portalArrival =
+        activeSection === "home" && consumeFreshPeoplesPortalArrival();
+      return seen && !portalArrival;
     } catch {
       return false;
     }
