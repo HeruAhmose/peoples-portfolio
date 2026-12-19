@@ -257,11 +257,74 @@ try {
     );
   }
 
-  if (reducedIntro.intro) {
-    await cdp.eval(
-      `document.querySelector('button[aria-label="Skip the opening sequence"]')?.click(); true`
-    );
-  }
+  if (!reducedIntro.intro) throw new Error("reduced-motion intro missing");
+  await waitForEval(cdp, `!!document.querySelector('.trai-v5-launcher')`, 60);
+  await cdp.eval(`document.querySelector('.trai-v5-launcher').click(); true`);
+  await waitForEval(
+    cdp,
+    `!!document.querySelector('dialog.trai-v5-dialog[open]')`
+  );
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  await waitForEval(
+    cdp,
+    `!document.querySelector('dialog.trai-v5-dialog[open]') &&
+      document.activeElement.matches('.trai-v5-launcher')`
+  );
+  if (
+    !(await cdp.eval(`!!document.querySelector('[data-peoples-intro-step]')`))
+  )
+    throw new Error("Escape from portal skipped the underlying intro");
+
+  await cdp.eval(`(() => {
+    const intro = document.querySelector('[data-peoples-intro-step]');
+    const controls = Array.from(intro.querySelectorAll("button:not([disabled])"))
+      .filter(control => control.getClientRects().length > 0);
+    controls.at(-1).focus();
+    window.__peoplesIntroFirstControl = controls[0];
+    return true;
+  })()`);
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Tab",
+    code: "Tab",
+    windowsVirtualKeyCode: 9,
+  });
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Tab",
+    code: "Tab",
+    windowsVirtualKeyCode: 9,
+  });
+  if (
+    !(await cdp.eval(
+      `document.activeElement === window.__peoplesIntroFirstControl`
+    ))
+  )
+    throw new Error("intro Tab loop left its focus boundary");
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  await cdp.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  console.log("PEOPLES_INTRO_PORTAL_KEYBOARD=PASS");
   await waitForEval(
     cdp,
     `!!document.querySelector('[data-peoples-sound]')`,
