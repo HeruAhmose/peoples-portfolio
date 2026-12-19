@@ -1,0 +1,73 @@
+.coupling-plate {
+  max-width: 100%;
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  background: #111c22;
+  color: #f4eee0;
+  border: 1px solid #837460;
+}
+.coupling-plate header > p,
+.coupling-controls small {
+  font:
+    650 0.7rem/1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e5b77b;
+}
+.coupling-plate header h3 {
+  margin: 0.15em 0 0.5em;
+  font:
+    400 clamp(2rem, 4.3vw, 4rem)/1.04 Georgia,
+    serif;
+}
+.coupling-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+.coupling-controls button {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.35rem 0.5rem;
+  color: inherit;
+  background: #17272c;
+  border: 1px solid #7f8175;
+  font-weight: 600;
+  cursor: pointer;
+}
+.coupling-controls button[aria-pressed="true"] {
+  background: #d6b17e;
+  color: #10191f;
+}
+.coupling-controls button[aria-pressed="true"] small {
+  color: inherit;
+}
+.coupling-controls button:focus-visible {
+  outline: 2px solid #f6d6a0;
+  outline-offset: 2px;
+  z-index: 1;
+}
+.coupling-plate svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.coupling-plate figcaption {
+  border-top: 1px solid #837460;
+  padding-top: 0.7rem;
+  min-height: 5.5rem;
+}
+.coupling-plate figcaption p {
+  max-width: 65ch;
+  margin: 0 0 0.45em;
+  font-size: clamp(0.88rem, 2vw, 1.06rem);
+}
+.coupling-plate figcaption small {
+  color: #e5c899;
+  font-size: 0.75rem;
+}
