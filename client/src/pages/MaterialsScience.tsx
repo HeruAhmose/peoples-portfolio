@@ -3,7 +3,8 @@ import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useLocation, useSearch } from "wouter";
 import AMCVisualization from "@/components/AMCVisualization";
-import { HolographicText, NeuralNetwork } from "@/components/AdvancedVisuals";
+import { CouplingSection } from "@/components/CouplingSection";
+import { HolographicText } from "@/components/AdvancedVisuals";
 import PatentClaimsExplorer from "@/components/PatentClaimsExplorer";
 import ManufacturingProcess from "@/components/ManufacturingProcess";
 import { usePortfolioAnalytics } from "@/hooks/usePortfolioAnalytics";
@@ -283,7 +284,7 @@ export default function MaterialsScience({
               <p className="text-xs font-mono text-muted-foreground tracking-widest">
                 ILLUSTRATIVE COUPLING GRAPH — NOT MEASURED DATA
               </p>
-              <NeuralNetwork />
+              <CouplingSection />
             </div>
 
             {/* Description */}

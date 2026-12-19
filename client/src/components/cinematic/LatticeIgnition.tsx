@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import "./LatticeIgnition.css";
 import { ORGANS, RING_ANGLES } from "@/lib/organism";
 
 /**
@@ -80,7 +81,7 @@ float segT(vec2 p, vec2 a, vec2 b){
 
 vec2 nodePos(int i){
   float a = -PI * 0.5 + (float(i) / 7.0) * TAU;
-  return vec2(cos(a), sin(a)) * 0.62;
+  return vec2(cos(a), -sin(a)) * 0.35;
 }
 
 /* Hexagonal carbon matrix — the substrate everything else stands on. */
@@ -235,8 +236,8 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
     doneRef.current = true;
     cancelAnimationFrame(rafRef.current);
     setStage("out");
-    window.setTimeout(onComplete, 620);
-  }, [onComplete]);
+    window.setTimeout(onComplete, reduced ? 0 : 620);
+  }, [onComplete, reduced]);
 
   const advance = useCallback(() => {
     setStep(current => {
@@ -391,15 +392,15 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
     // the lattice is line work — it costs little visually to render at 1.5x.
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const resize = () => {
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
+      const { width, height } = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
       gl!.viewport(0, 0, canvas.width, canvas.height);
       gl!.uniform2f(U.res, canvas.width, canvas.height);
     };
     resize();
-    window.addEventListener("resize", resize);
+    const sizeObserver = new ResizeObserver(resize);
+    sizeObserver.observe(canvas);
 
     const ignite = new Float32Array(7);
     let start = 0;
@@ -442,7 +443,7 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
 
     return () => {
       cancelAnimationFrame(rafRef.current);
-      window.removeEventListener("resize", resize);
+      sizeObserver.disconnect();
       gl?.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [reduced]);
@@ -456,92 +457,131 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
       style={{
         background: "#050607",
         opacity: stage === "out" ? 0 : 1,
-        transition: "opacity 600ms cubic-bezier(0.4, 0, 0.2, 1)",
+        transition: reduced
+          ? "none"
+          : "opacity 600ms cubic-bezier(0.4, 0, 0.2, 1)",
       }}
       role="dialog"
       aria-modal="true"
       aria-label="Peoples Portfolio cinematic introduction"
       data-peoples-intro-step={step + 1}
     >
-      {!glFailed && (
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0"
-          aria-hidden="true"
-        />
-      )}
+      <div className="peoples-lattice-stage" data-peoples-lattice-stage>
+        {!glFailed && (
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 h-full w-full"
+            aria-hidden="true"
+          />
+        )}
 
-      {/* CSS-only fallback if the GPU refuses the context. */}
-      {glFailed && (
+        {/* CSS-only fallback if the GPU refuses the context. */}
+        {glFailed && (
+          <div
+            className="absolute inset-0 flex items-center justify-center"
+            aria-hidden="true"
+          >
+            <svg
+              className="peoples-lattice-still"
+              viewBox="0 0 100 100"
+              fill="none"
+            >
+              <circle
+                cx="50"
+                cy="50"
+                r="35"
+                stroke="#8a785a"
+                strokeWidth=".45"
+              />
+              {ORGANS.map((organ, i) => {
+                const x = 50 + 35 * Math.cos(RING_ANGLES[i]);
+                const y = 50 + 35 * Math.sin(RING_ANGLES[i]);
+                return (
+                  <g key={organ.num} opacity={step > 0 ? 1 : 0.55}>
+                    <path
+                      d={`M 50 50 L ${x} ${y}`}
+                      stroke={organ.hex}
+                      strokeOpacity=".56"
+                      strokeWidth=".35"
+                    />
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r="2.35"
+                      fill={organ.hex}
+                      data-peoples-lattice-node={organ.num}
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        )}
+
+        {/* Organ labels, pinned to their node on the ring. */}
         <div
-          className="absolute inset-0 flex items-center justify-center"
+          className="absolute inset-0 pointer-events-none hidden sm:block"
           aria-hidden="true"
         >
-          <div className="lattice-fallback-core" />
+          {ORGANS.map((o, i) => {
+            const angle = RING_ANGLES[i];
+            const x = Math.cos(angle);
+            const y = Math.sin(angle);
+            const on = lit >= i;
+            const right = Math.cos(angle) > 0.15;
+            const centered = Math.abs(Math.cos(angle)) <= 0.15;
+            return (
+              <div
+                key={o.num}
+                className="absolute"
+                data-peoples-lattice-label={o.num}
+                style={{
+                  left: `calc(50% + ${x} * var(--peoples-lattice-radius))`,
+                  top: `calc(50% + ${y} * var(--peoples-lattice-radius))`,
+                  transform: `translate(${centered ? "-50%" : right ? "18px" : "calc(-100% - 18px)"}, ${centered ? "-110%" : "-50%"})`,
+                  textAlign: centered ? "center" : right ? "left" : "right",
+                  opacity: on ? 1 : 0,
+                  filter: on ? "blur(0px)" : "blur(3px)",
+                  transition: reduced
+                    ? "none"
+                    : "opacity 520ms ease-out, filter 520ms ease-out",
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 10,
+                    letterSpacing: "0.22em",
+                    color: `${o.hex}aa`,
+                  }}
+                >
+                  {o.num} · {o.role.toUpperCase()}
+                  {!o.route && (
+                    <span style={{ opacity: 0.75 }}> · OPENS OUT</span>
+                  )}
+                </div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-hero, system-ui, sans-serif)",
+                    fontSize: 13,
+                    fontWeight: 500,
+                    letterSpacing: "0.02em",
+                    color: "#f3eddf",
+                    marginTop: 2,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {o.name}
+                </div>
+              </div>
+            );
+          })}
         </div>
-      )}
-
-      {/* Organ labels, pinned to their node on the ring. */}
-      <div
-        className="absolute inset-0 pointer-events-none hidden sm:block"
-        aria-hidden="true"
-      >
-        {ORGANS.map((o, i) => {
-          const angle = RING_ANGLES[i];
-          const rr = 0.62;
-          const x = 50 + Math.cos(angle) * rr * 42;
-          const y = 50 + Math.sin(angle) * rr * 42;
-          const on = lit >= i;
-          const right = Math.cos(angle) > 0.15;
-          const centered = Math.abs(Math.cos(angle)) <= 0.15;
-          return (
-            <div
-              key={o.num}
-              className="absolute"
-              style={{
-                left: `${x}%`,
-                top: `${y}%`,
-                transform: `translate(${centered ? "-50%" : right ? "18px" : "calc(-100% - 18px)"}, -50%)`,
-                textAlign: centered ? "center" : right ? "left" : "right",
-                opacity: on ? 1 : 0,
-                filter: on ? "blur(0px)" : "blur(3px)",
-                transition: "opacity 520ms ease-out, filter 520ms ease-out",
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 10,
-                  letterSpacing: "0.22em",
-                  color: `${o.hex}aa`,
-                }}
-              >
-                {o.num} · {o.role.toUpperCase()}
-                {!o.route && (
-                  <span style={{ opacity: 0.75 }}> · OPENS OUT</span>
-                )}
-              </div>
-              <div
-                style={{
-                  fontFamily: "var(--font-hero, system-ui, sans-serif)",
-                  fontSize: 13,
-                  fontWeight: 500,
-                  letterSpacing: "0.02em",
-                  color: "#f3eddf",
-                  marginTop: 2,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {o.name}
-              </div>
-            </div>
-          );
-        })}
       </div>
 
       {/* Small screens: one organ at a time, centered under the lattice. */}
       <div
-        className="absolute inset-x-0 bottom-52 px-8 text-center sm:hidden"
+        className="peoples-lattice-current absolute inset-x-0 px-4 text-center sm:hidden"
         aria-hidden="true"
       >
         {current && (
@@ -572,13 +612,14 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
 
       {/* Wordmark resolves once the circuit closes. */}
       <div
-        className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6"
+        className="peoples-lattice-wordmark absolute inset-x-0 flex flex-col items-center justify-center pointer-events-none px-6"
         aria-hidden="true"
         style={{
           opacity: stage === "lattice" ? 0 : 1,
           transform: stage === "lattice" ? "translateY(10px)" : "none",
-          transition:
-            "opacity 900ms ease-out, transform 900ms cubic-bezier(0.16, 1, 0.3, 1)",
+          transition: reduced
+            ? "none"
+            : "opacity 900ms ease-out, transform 900ms cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
         <div

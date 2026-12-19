@@ -1,0 +1,29 @@
+.peoples-lattice-stage {
+  position: absolute;
+  inset: 3.75rem 0 12.65rem;
+  container-type: size;
+  --peoples-lattice-radius: min(35cqw, 35cqh);
+}
+.peoples-lattice-still {
+  width: 100%;
+  height: 100%;
+}
+.peoples-lattice-current {
+  bottom: 11.1rem;
+}
+.peoples-lattice-wordmark {
+  top: 3.75rem;
+  bottom: 12.65rem;
+}
+@media (max-height: 420px) {
+  .peoples-lattice-stage {
+    inset-block: 2.9rem 12rem;
+  }
+  .peoples-lattice-current {
+    bottom: 10.15rem;
+  }
+  .peoples-lattice-wordmark {
+    top: 2.9rem;
+    bottom: 12rem;
+  }
+}
