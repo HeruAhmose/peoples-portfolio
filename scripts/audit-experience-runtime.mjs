@@ -350,6 +350,55 @@ try {
     );
   }
 
+  const sceneChecks = [];
+  for (const route of [
+    "materials",
+    "community",
+    "research",
+    "gallery",
+    "timeline",
+  ]) {
+    const selector = `[data-portfolio-scene="${route}"]`;
+    await cdp.send("Page.navigate", { url: BASE + route + "/" });
+    await waitForEval(
+      cdp,
+      `!!document.querySelector(${JSON.stringify(selector)})`,
+      60
+    );
+    const check = await cdp.eval(`(async () => {
+      const scene = document.querySelector(${JSON.stringify(selector)});
+      const intro = !!document.querySelector("[data-peoples-intro-step]");
+      const controls = [...scene.querySelectorAll("input[type=radio]")];
+      const first = scene.querySelector("[aria-live]").textContent;
+      controls.at(-1).click();
+      await new Promise(resolve => setTimeout(resolve, 50));
+      const img = scene.querySelector("img");
+      await img.decode();
+      return {
+        intro,
+        controls: controls.length,
+        frame: scene.dataset.frame,
+        changed: scene.querySelector("[aria-live]").textContent !== first,
+        width: img.naturalWidth,
+        silent: window.__peoplesAudioProbe.contexts === 0,
+        still: getComputedStyle(img).transitionDuration === "0s",
+      };
+    })()`);
+    if (
+      check.intro ||
+      check.controls !== 3 ||
+      check.frame !== "2" ||
+      !check.changed ||
+      !check.width ||
+      !check.silent ||
+      !check.still
+    ) {
+      throw new Error(`opening contract ${route}: ${JSON.stringify(check)}`);
+    }
+    sceneChecks.push({ route, ...check });
+  }
+  console.log("PEOPLES_ROUTE_OPENINGS=PASS");
+
   const report = {
     introStart,
     motion: { before: rafBefore, after: rafAfter },
@@ -359,6 +408,7 @@ try {
     muted: { before: mutedBefore, after: mutedAfter },
     reducedIntro,
     reduced,
+    sceneChecks,
     failures: 0,
   };
   await fs.writeFile(

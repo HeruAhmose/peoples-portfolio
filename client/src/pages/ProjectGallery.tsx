@@ -1,5 +1,5 @@
-import { Photo } from "@/components/Photo";
-import { useEffect, useMemo, useState } from "react";
+import { PortfolioScene } from "@/components/cinematic/PortfolioScene";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Search } from "lucide-react";
 import { HolographicText } from "@/components/AdvancedVisuals";
@@ -36,6 +36,7 @@ export default function ProjectGallery({ onNavigate }: ProjectGalleryProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<GalleryCategoryFilter>("all");
   const [sort, setSort] = useState<GallerySortMode>("featured");
+  const categoryControl = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
     logSectionView("gallery");
@@ -68,7 +69,13 @@ export default function ProjectGallery({ onNavigate }: ProjectGalleryProps) {
               PROJECT GALLERY
             </HolographicText>
           </h1>
-          <Photo name="board" study="helm" />
+          <PortfolioScene
+            scene="gallery"
+            onGalleryLens={lens => {
+              setCategory(lens);
+              categoryControl.current?.focus();
+            }}
+          />
           <button
             type="button"
             onClick={() => onNavigate("home")}
@@ -95,6 +102,7 @@ export default function ProjectGallery({ onNavigate }: ProjectGalleryProps) {
               <label className="flex flex-col gap-1 font-mono text-[10px] tracking-[0.15em] text-muted-foreground">
                 CATEGORY
                 <select
+                  ref={categoryControl}
                   value={category}
                   onChange={e =>
                     setCategory(e.target.value as GalleryCategoryFilter)

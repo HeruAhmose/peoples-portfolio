@@ -1,4 +1,4 @@
-import { Photo } from "@/components/Photo";
+import { PortfolioScene } from "@/components/cinematic/PortfolioScene";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { HolographicText } from "@/components/AdvancedVisuals";
@@ -44,7 +44,7 @@ export default function CommunityImpact({
             <span>Local walk-in services are not yet operating.</span>
           </p>
         </motion.div>
-        <Photo name="study" study="bridge" />
+        <PortfolioScene scene="community" />
       </section>
       <nav className="thread" aria-label="Field notes">
         <div className="thread-head">
