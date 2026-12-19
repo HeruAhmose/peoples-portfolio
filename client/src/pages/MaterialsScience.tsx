@@ -1,4 +1,4 @@
-import { Photo } from "@/components/Photo";
+import { PortfolioScene } from "@/components/cinematic/PortfolioScene";
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useLocation, useSearch } from "wouter";
@@ -91,7 +91,7 @@ export default function MaterialsScience({
             ); integrated performance remains unvalidated.
           </p>
         </motion.div>
-        <Photo name="quartz" study="tamerian" />
+        <PortfolioScene scene="materials" />
       </section>
       <nav className="thread" aria-label="Field notes">
         <div className="thread-head">

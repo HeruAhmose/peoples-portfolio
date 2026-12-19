@@ -1,4 +1,4 @@
-import { Photo } from "@/components/Photo";
+import { PortfolioScene } from "@/components/cinematic/PortfolioScene";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
@@ -49,7 +49,7 @@ export default function ResearchLab({ activeSection }: ResearchLabProps) {
             .
           </p>
         </motion.div>
-        <Photo name="optic" />
+        <PortfolioScene scene="research" />
       </section>
       <nav className="thread" aria-label="Field notes">
         <div className="thread-head">

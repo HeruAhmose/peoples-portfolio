@@ -1,4 +1,4 @@
-import { Photo } from "@/components/Photo";
+import { PortfolioScene } from "@/components/cinematic/PortfolioScene";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { HolographicText } from "@/components/AdvancedVisuals";
@@ -55,7 +55,7 @@ export default function CareerTimeline({ onNavigate }: CareerTimelineProps) {
     >
       <section className="container mx-auto px-4 py-14 md:py-20">
         <div className="journey-view">
-          <Photo name="ridge" />
+          <PortfolioScene scene="timeline" />
         </div>
         <motion.div
           initial={{ opacity: 0, y: 18 }}
