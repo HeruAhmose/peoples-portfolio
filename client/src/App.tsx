@@ -146,21 +146,15 @@ function App() {
   }, [activeSection]);
 
   const handleNavigate = (section: string) => {
-    if (pathToSection(location) !== section) {
-      void playSectionTransition();
-    }
+    if (activeSection === section) return;
     const nextPath = sectionToPath(section);
+    void playSectionTransition();
     const transition = (window as any).TRAIOrganismV5?.transitionInternal;
     if (typeof transition === "function") {
       void transition(() => setLocation(nextPath), { label: section });
       return;
     }
     setLocation(nextPath);
-  };
-
-  const handleNavClick = (section: string) => {
-    void playClickSound();
-    handleNavigate(section);
   };
 
   const closeHkAssistant = () => {
@@ -185,7 +179,7 @@ function App() {
             <>
               <Navigation
                 activeSection={activeSection}
-                onNavigate={handleNavClick}
+                onNavigate={handleNavigate}
                 audioEnabled={!isMuted}
                 onAudioToggle={toggleMute}
               />
