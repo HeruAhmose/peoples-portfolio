@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { CSSProperties } from "react";
 import "./portfolio-scene.css";
 
@@ -115,32 +115,28 @@ export function PortfolioScene({
 }) {
   const heading = useId();
   const group = useId();
-  const [step, setStep] = useState(0);
+  const [requested, setRequested] = useState(0);
+  const [visited, setVisited] = useState([0]);
+  const [decoded, setDecoded] = useState<string[]>([]);
+  const [unavailable, setUnavailable] = useState<string[]>([]);
+  const [frame, setFrame] = useState({ active: 0, underlay: 0 });
+  const { active: step, underlay } = frame;
   const record = scenes[scene];
-  const [, caption, image, focus] = record.steps[step];
-  const archive = image.startsWith("media/");
+  const pending = record.steps[requested][2];
+  const [, caption, image] = record.steps[step];
   const illustrated = concept.has(image);
-  const url = archive
-    ? base + image
-    : illustrated
-      ? base + "studio/" + image + ".webp"
-      : base + "photography/" + image + "-960.webp";
-  const sources =
-    archive || illustrated
-      ? undefined
-      : [960, 1920, 3840]
-          .map(
-            width =>
-              base +
-              "photography/" +
-              image +
-              "-" +
-              width +
-              ".webp " +
-              width +
-              "w"
-          )
-          .join(", ");
+  const failed = unavailable.includes(pending) && !decoded.includes(pending);
+
+  useEffect(() => {
+    if (!decoded.includes(pending)) return;
+    setFrame(previous =>
+      previous.active === requested
+        ? previous
+        : { active: requested, underlay: previous.active }
+    );
+  }, [decoded, pending, requested]);
+
+  const candidates = Array.from(new Set(visited.map(i => record.steps[i][2])));
 
   return (
     <section
@@ -150,18 +146,80 @@ export function PortfolioScene({
       aria-labelledby={heading}
     >
       <figure>
-        <div
-          className="portfolio-scene-frame"
-          style={{ "--scene-focus": focus } as CSSProperties}
-        >
-          <img
-            key={image}
-            src={url}
-            srcSet={sources}
-            sizes="(min-width: 1100px) 60vw, 100vw"
-            alt=""
-            decoding="async"
-          />
+        <div className="portfolio-scene-frame">
+          {candidates.map(asset => {
+            const archive = asset.startsWith("media/");
+            const painted = concept.has(asset);
+            const src = archive
+              ? base + asset
+              : painted
+                ? base + "studio/" + asset + ".webp"
+                : base + "photography/" + asset + "-960.webp";
+            const srcSet =
+              archive || painted
+                ? undefined
+                : [960, 1920, 3840]
+                    .map(
+                      width =>
+                        base +
+                        "photography/" +
+                        asset +
+                        "-" +
+                        width +
+                        ".webp " +
+                        width +
+                        "w"
+                    )
+                    .join(", ");
+            const layer =
+              asset === image
+                ? "active"
+                : asset === record.steps[underlay][2]
+                  ? "underlay"
+                  : "standby";
+            const frameIndex =
+              layer === "active"
+                ? step
+                : layer === "underlay"
+                  ? underlay
+                  : requested;
+            const focus = record.steps[frameIndex][3];
+            return (
+              <img
+                key={asset}
+                data-scene-layer={layer}
+                style={
+                  {
+                    "--scene-focus": focus,
+                    "--scene-scale": 1 + frameIndex * 0.11,
+                  } as CSSProperties
+                }
+                src={src}
+                srcSet={srcSet}
+                sizes="(min-width: 1100px) 60vw, 100vw"
+                alt=""
+                decoding="async"
+                onLoad={event => {
+                  const target = event.currentTarget;
+                  void target.decode().then(
+                    () =>
+                      setDecoded(all =>
+                        all.includes(asset) ? all : [...all, asset]
+                      ),
+                    () =>
+                      setUnavailable(all =>
+                        all.includes(asset) ? all : [...all, asset]
+                      )
+                  );
+                }}
+                onError={() =>
+                  setUnavailable(all =>
+                    all.includes(asset) ? all : [...all, asset]
+                  )
+                }
+              />
+            );
+          })}
           <span className="portfolio-scene-matte" aria-hidden="true" />
           {scene === "community" && (
             <svg
@@ -175,10 +233,12 @@ export function PortfolioScene({
               />
               <path
                 className="portfolio-scene-span"
+                pathLength="1"
                 d="M130 82h110m0 0h110M129 83c26 0 51-62 111-62s87 62 111 62"
               />
               <path
                 className="portfolio-scene-ties"
+                pathLength="1"
                 d="M153 82V73m29 9V45m29 37V27m29 55V21m29 61V27m29 55V45m29 37V73"
               />
               <circle cx="129" cy="82" r="6" />
@@ -213,8 +273,10 @@ export function PortfolioScene({
         </div>
         <figcaption>
           <span aria-live="polite" aria-atomic="true">
-            {caption}
-            {illustrated ? " · AI concept" : ""}
+            {failed
+              ? "This frame did not load. The previous view is still shown."
+              : caption}
+            {!failed && illustrated ? " · AI concept" : ""}
           </span>
           {scene === "community" && (
             <span>Illustrative scenario · proposed Concord pilot</span>
@@ -228,8 +290,13 @@ export function PortfolioScene({
             <input
               name={group}
               type="radio"
-              checked={step === i}
-              onChange={() => setStep(i)}
+              checked={requested === i}
+              onChange={() => {
+                setVisited(prior =>
+                  prior.includes(i) ? prior : [...prior, i]
+                );
+                setRequested(i);
+              }}
             />
             <span>{label}</span>
           </label>
@@ -250,7 +317,7 @@ export function PortfolioScene({
         {scene === "gallery" && onGalleryLens && (
           <button
             type="button"
-            onClick={() => onGalleryLens(galleryLenses[step])}
+            onClick={() => onGalleryLens(galleryLenses[requested])}
           >
             Show these projects ↓
           </button>

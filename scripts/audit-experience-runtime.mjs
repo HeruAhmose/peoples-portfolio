@@ -371,8 +371,10 @@ try {
       const controls = [...scene.querySelectorAll("input[type=radio]")];
       const first = scene.querySelector("[aria-live]").textContent;
       controls.at(-1).click();
-      await new Promise(resolve => setTimeout(resolve, 50));
-      const img = scene.querySelector("img");
+      for (let attempt = 0; scene.dataset.frame !== "2" && attempt < 60; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      const img = scene.querySelector('[data-scene-layer="active"]');
       await img.decode();
       return {
         intro,
