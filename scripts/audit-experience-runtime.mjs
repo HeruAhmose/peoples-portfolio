@@ -58,6 +58,10 @@ async function waitForEval(cdp, expression, attempts = 40) {
   throw new Error(`Timed out waiting for browser condition: ${expression}`);
 }
 
+const portalModule = await fetch(BASE + "trai-portal-sfx-v1.js");
+if (!portalModule.ok || !(await portalModule.text()).includes("TRAIPortalSFX"))
+  throw new Error("Portal sound module missing from Peoples build");
+
 const targets = await (await fetch(`${CDP_HTTP}/json/list`)).json();
 const target = targets.find(item => item.type === "page");
 if (!target?.webSocketDebuggerUrl) throw new Error("No Chrome page target");
@@ -187,11 +191,34 @@ try {
   }))()`);
   if (
     afterNav.probe.contexts < 1 ||
-    afterNav.probe.oscillators <= beforeNav ||
+    afterNav.probe.oscillators !== beforeNav + 2 ||
     !afterNav.path.endsWith("/gallery")
   ) {
     throw new Error(
       `navigation SFX/route failed ${JSON.stringify({ beforeNav, afterNav })}`
+    );
+  }
+
+  await waitForEval(
+    cdp,
+    `document.documentElement.dataset.traiV5Internal !== "true"`
+  );
+  const beforeRepeat = afterNav.probe.oscillators;
+  await cdp.eval(
+    `([...document.querySelectorAll('nav button')].find(button => button.textContent.includes('3D GALLERY')))?.click(); true`
+  );
+  const repeat = await cdp.eval(`(() => ({
+    path: location.pathname,
+    cueCount: window.__peoplesAudioProbe.oscillators,
+    transition: document.documentElement.dataset.traiV5Internal
+  }))()`);
+  if (
+    !repeat.path.endsWith("/gallery") ||
+    repeat.cueCount !== beforeRepeat ||
+    repeat.transition === "true"
+  ) {
+    throw new Error(
+      `current-section interaction replayed effects ${JSON.stringify(repeat)}`
     );
   }
 
