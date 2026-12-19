@@ -259,9 +259,13 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
     setStage(step === 2 ? "wordmark" : "lattice");
   }, [step]);
 
-  /* Escape skips; Right Arrow advances. Enter/Space remain native buttons. */
+  /* The introduction owns only keys from its own controls, never another modal. */
   useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || doneRef.current) return;
       if (event.key === "Escape") {
         event.preventDefault();
         finish();
@@ -270,9 +274,7 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
         advance();
       } else if (event.key === "Tab") {
         const controls = Array.from(
-          dialogRef.current?.querySelectorAll<HTMLButtonElement>(
-            "button:not([disabled])"
-          ) ?? []
+          dialog.querySelectorAll<HTMLButtonElement>("button:not([disabled])")
         ).filter(control => control.getClientRects().length > 0);
         if (!controls.length) return;
         const first = controls[0];
@@ -286,8 +288,8 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
         }
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    dialog.addEventListener("keydown", handleKeyDown);
+    return () => dialog.removeEventListener("keydown", handleKeyDown);
   }, [advance, finish]);
 
   useEffect(() => {
