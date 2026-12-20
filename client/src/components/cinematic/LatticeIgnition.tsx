@@ -453,7 +453,7 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
 
   const current = ORGANS[mobileOrgan];
   const moveMobileOrgan = (delta: number) => {
-    setMobileOrgan((index) => (index + delta + ORGANS.length) % ORGANS.length);
+    setMobileOrgan(index => (index + delta + ORGANS.length) % ORGANS.length);
   };
 
   return (
