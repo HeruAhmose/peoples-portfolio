@@ -27,7 +27,7 @@ const STEP_COPY = [
   {
     eyebrow: "CHAPTER 02 · SOVEREIGNTY STACK",
     title: "Each organ stands alone. Together, they reinforce the whole.",
-    action: "Reveal TRAI",
+    action: "Meet the founder",
   },
   {
     eyebrow: "CHAPTER 03 · FOUNDER WORLD",
@@ -275,7 +275,9 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
         advance();
       } else if (event.key === "Tab") {
         const controls = Array.from(
-          dialog.querySelectorAll<HTMLButtonElement>("button:not([disabled])")
+          dialog.querySelectorAll<HTMLElement>(
+            "button:not([disabled]), a[href]"
+          )
         ).filter(control => control.getClientRects().length > 0);
         if (!controls.length) return;
         const first = controls[0];
@@ -667,14 +669,30 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
             {STEP_COPY[step].title}
           </p>
         </div>
-        <button
-          ref={actionRef}
-          type="button"
-          onClick={advance}
-          className="min-h-11 rounded-full border border-[#d6a33a]/65 bg-[#d6a33a] px-6 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#050607] shadow-[0_0_30px_rgba(214,163,58,0.24)] transition hover:border-white hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3eddf] focus-visible:ring-offset-4 focus-visible:ring-offset-[#050607]"
-        >
-          {STEP_COPY[step].action}
-        </button>
+        <div className="flex w-full flex-wrap items-center justify-center gap-2">
+          <button
+            ref={actionRef}
+            type="button"
+            onClick={advance}
+            className="min-h-11 rounded-full border border-[#d6a33a]/65 bg-[#d6a33a] px-6 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#050607] shadow-[0_0_30px_rgba(214,163,58,0.24)] transition hover:border-white hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3eddf] focus-visible:ring-offset-4 focus-visible:ring-offset-[#050607]"
+          >
+            {STEP_COPY[step].action}
+          </button>
+          {step === 1 && (
+            <a
+              href="https://heruahmose.github.io/trai-portfolio/"
+              target="_blank"
+              rel="noopener"
+              aria-label="Explore TRAI (opens in a new tab)"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#d6a33a]/45 bg-[#050607]/80 px-5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#f3eddf] transition hover:border-[#d6a33a] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3eddf] focus-visible:ring-offset-4 focus-visible:ring-offset-[#050607]"
+            >
+              Explore TRAI{" "}
+              <span aria-hidden="true" className="ml-2">
+                ↗
+              </span>
+            </a>
+          )}
+        </div>
         <p className="font-mono text-[8px] tracking-[0.16em] text-[#f3eddf]/40 sm:text-[9px]">
           USER-PACED · ENTER OR SPACE ACTIVATES · RIGHT ARROW CONTINUES
         </p>
