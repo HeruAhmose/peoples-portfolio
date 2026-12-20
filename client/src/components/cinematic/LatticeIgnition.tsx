@@ -540,6 +540,11 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
                   top: `calc(50% + ${y} * var(--peoples-lattice-radius))`,
                   transform: `translate(${centered ? "-50%" : right ? "18px" : "calc(-100% - 18px)"}, ${centered ? "-110%" : "-50%"})`,
                   textAlign: centered ? "center" : right ? "left" : "right",
+                  // Reserve the gap to the node and a gutter at the screen edge.
+                  maxWidth: centered
+                    ? "calc(100% - 2rem)"
+                    : `calc(50% - ${Math.abs(x)} * var(--peoples-lattice-radius) - 30px)`,
+                  overflowWrap: "anywhere",
                   opacity: on ? 1 : 0,
                   filter: on ? "blur(0px)" : "blur(3px)",
                   transition: reduced
@@ -568,7 +573,6 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
                     letterSpacing: "0.02em",
                     color: "#f3eddf",
                     marginTop: 2,
-                    whiteSpace: "nowrap",
                   }}
                 >
                   {o.name}
