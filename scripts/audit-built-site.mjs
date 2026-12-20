@@ -441,11 +441,20 @@ async function auditRootDesktop() {
 
   for (const label of [
     "Ignite the lattice",
-    "Reveal TRAI",
+    "Meet the founder",
     "Enter portfolio",
   ]) {
     await clickButton(label);
     await sleep(label === "Enter portfolio" ? 750 : 180);
+    if (label === "Ignite the lattice") {
+      const traiLink =
+        await evaluate(`Array.from(document.querySelectorAll('[data-peoples-intro-step="2"] a[href]'))
+        .some(link => link.getAttribute("aria-label") === "Explore TRAI (opens in a new tab)" &&
+          link.target === "_blank" && link.relList.contains("noopener") &&
+          link.href === "https://heruahmose.github.io/trai-portfolio/")`);
+      if (!traiLink)
+        recordFailure(check, "Explore TRAI must open the TRAI site");
+    }
   }
   await waitFor(
     "intro to close after explicit entry",
