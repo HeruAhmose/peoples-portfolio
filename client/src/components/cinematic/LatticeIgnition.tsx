@@ -221,6 +221,7 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
   const [step, setStep] = useState<IntroStep>(initialStep);
   const stepRef = useRef<IntroStep>(initialStep);
   const [lit, setLit] = useState(brief ? 6 : -1);
+  const [mobileOrgan, setMobileOrgan] = useState(0);
   const [stage, setStage] = useState<"lattice" | "wordmark" | "out">("lattice");
   const [glFailed, setGlFailed] = useState(false);
 
@@ -450,7 +451,10 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
     };
   }, [reduced]);
 
-  const current = lit >= 0 ? ORGANS[lit] : null;
+  const current = ORGANS[mobileOrgan];
+  const moveMobileOrgan = (delta: number) => {
+    setMobileOrgan(index => (index + delta + ORGANS.length) % ORGANS.length);
+  };
 
   return (
     <div
@@ -585,37 +589,6 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
         </div>
       </div>
 
-      {/* Small screens: one organ at a time, centered under the lattice. */}
-      <div
-        className="peoples-lattice-current absolute inset-x-0 px-4 text-center sm:hidden"
-        aria-hidden="true"
-      >
-        {current && (
-          <>
-            <div
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: 10,
-                letterSpacing: "0.22em",
-                color: `${current.hex}cc`,
-              }}
-            >
-              {current.num} · {current.role.toUpperCase()}
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-hero, system-ui, sans-serif)",
-                fontSize: 15,
-                color: "#f3eddf",
-                marginTop: 4,
-              }}
-            >
-              {current.name}
-            </div>
-          </>
-        )}
-      </div>
-
       {/* Wordmark resolves once the circuit closes. */}
       <div
         className="peoples-lattice-wordmark absolute inset-x-0 flex flex-col items-center justify-center pointer-events-none px-6"
@@ -669,7 +642,42 @@ export function LatticeIgnition({ onComplete, brief = false }: Props) {
             {STEP_COPY[step].title}
           </p>
         </div>
-        <div className="flex w-full flex-wrap items-center justify-center gap-2">
+        {step === 1 && (
+          <div
+            className="grid w-full max-w-xs grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 sm:hidden"
+            role="group"
+            aria-label="Browse the seven organs"
+          >
+            <button
+              type="button"
+              aria-label="Previous organ"
+              onClick={() => moveMobileOrgan(-1)}
+              className="min-h-11 rounded-full border border-[#d6a33a]/50 bg-[#050607] text-xl text-[#f3eddf] focus-visible:outline focus-visible:outline-offset-2"
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+            <div aria-live="polite" aria-atomic="true" className="min-w-0">
+              <div
+                className="font-mono text-[9px] tracking-[0.15em]"
+                style={{ color: current.hex }}
+              >
+                {current.num} · {current.role.toUpperCase()}
+              </div>
+              <div className="break-words text-sm leading-tight text-[#f3eddf]">
+                {current.name}
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label="Next organ"
+              onClick={() => moveMobileOrgan(1)}
+              className="min-h-11 rounded-full border border-[#d6a33a]/50 bg-[#050607] text-xl text-[#f3eddf] focus-visible:outline focus-visible:outline-offset-2"
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+        )}
+        <div className="flex w-full flex-wrap items-center justify-center gap-2 peoples-lattice-actions">
           <button
             ref={actionRef}
             type="button"
