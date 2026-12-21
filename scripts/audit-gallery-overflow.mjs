@@ -122,6 +122,70 @@ try {
   await waitForEval(cdp, `location.pathname.endsWith('/gallery')`, 80, 100);
   await waitForEval(cdp, `!!document.querySelector('.trai-v54-grid')`, 80, 100);
 
+  const expectedStudy = fragment =>
+    `document.querySelector('[data-portfolio-scene="gallery"] .portfolio-scene-origin a[href$="#${fragment}"]')?.href === 'https://heruahmose.github.io/trai-portfolio/studio/index.html#${fragment}'`;
+  const clearPhotoCredit = `!document.querySelector('[data-portfolio-scene="gallery"] .portfolio-scene-origin a[href*="photography/credits.html"]')`;
+  await waitForEval(cdp, expectedStudy("helm"));
+  if (
+    !(await cdp.eval(
+      `!!document.querySelector('[data-portfolio-scene="gallery"] .portfolio-scene-origin a[href$="credits.html#board"]')`
+    ))
+  ) {
+    throw new Error("Gallery Hardware no longer exposes its actual photo credit");
+  }
+
+  await cdp.eval(`document.querySelector('[data-portfolio-scene="gallery"] input').focus(); true`);
+  const enterNextRadio = async () => {
+    const key = { key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 };
+    await cdp.send("Input.dispatchKeyEvent", { ...key, type: "keyDown" });
+    await cdp.send("Input.dispatchKeyEvent", { ...key, type: "keyUp" });
+  };
+  await enterNextRadio();
+  await waitForEval(cdp, `(${expectedStudy("califia")}) && (${clearPhotoCredit})`);
+  await enterNextRadio();
+  await waitForEval(cdp, `(${expectedStudy("bridge")}) && (${clearPhotoCredit})`);
+
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  const touchLens = async index => {
+    const point = await cdp.eval(`(() => {
+      const label = document.querySelectorAll('[data-portfolio-scene="gallery"] fieldset label')[${index}];
+      label.scrollIntoView({ block: "center", behavior: "instant" });
+      const rect = label.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    })()`);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [point],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  };
+  await touchLens(0);
+  await waitForEval(cdp, expectedStudy("helm"));
+  await touchLens(2);
+  await waitForEval(cdp, `(${expectedStudy("bridge")}) && (${clearPhotoCredit})`);
+  await touchLens(1);
+  await waitForEval(cdp, `(${expectedStudy("califia")}) && (${clearPhotoCredit})`);
+  await touchLens(0);
+  await waitForEval(cdp, expectedStudy("helm"));
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await cdp.eval(`window.scrollTo(0, 0); true`);
+
+
   const transient = await cdp.eval(`(async () => {
     const root = document.documentElement;
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
