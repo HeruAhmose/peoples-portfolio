@@ -131,19 +131,33 @@ try {
       `!!document.querySelector('[data-portfolio-scene="gallery"] .portfolio-scene-origin a[href$="credits.html#board"]')`
     ))
   ) {
-    throw new Error("Gallery Hardware no longer exposes its actual photo credit");
+    throw new Error(
+      "Gallery Hardware no longer exposes its actual photo credit"
+    );
   }
 
-  await cdp.eval(`document.querySelector('[data-portfolio-scene="gallery"] input').focus(); true`);
+  await cdp.eval(
+    `document.querySelector('[data-portfolio-scene="gallery"] input').focus(); true`
+  );
   const enterNextRadio = async () => {
-    const key = { key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 };
+    const key = {
+      key: "ArrowRight",
+      code: "ArrowRight",
+      windowsVirtualKeyCode: 39,
+    };
     await cdp.send("Input.dispatchKeyEvent", { ...key, type: "keyDown" });
     await cdp.send("Input.dispatchKeyEvent", { ...key, type: "keyUp" });
   };
   await enterNextRadio();
-  await waitForEval(cdp, `(${expectedStudy("califia")}) && (${clearPhotoCredit})`);
+  await waitForEval(
+    cdp,
+    `(${expectedStudy("califia")}) && (${clearPhotoCredit})`
+  );
   await enterNextRadio();
-  await waitForEval(cdp, `(${expectedStudy("bridge")}) && (${clearPhotoCredit})`);
+  await waitForEval(
+    cdp,
+    `(${expectedStudy("bridge")}) && (${clearPhotoCredit})`
+  );
 
   await cdp.send("Emulation.setDeviceMetricsOverride", {
     width: 390,
@@ -171,9 +185,15 @@ try {
   await touchLens(0);
   await waitForEval(cdp, expectedStudy("helm"));
   await touchLens(2);
-  await waitForEval(cdp, `(${expectedStudy("bridge")}) && (${clearPhotoCredit})`);
+  await waitForEval(
+    cdp,
+    `(${expectedStudy("bridge")}) && (${clearPhotoCredit})`
+  );
   await touchLens(1);
-  await waitForEval(cdp, `(${expectedStudy("califia")}) && (${clearPhotoCredit})`);
+  await waitForEval(
+    cdp,
+    `(${expectedStudy("califia")}) && (${clearPhotoCredit})`
+  );
   await touchLens(0);
   await waitForEval(cdp, expectedStudy("helm"));
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
@@ -184,7 +204,6 @@ try {
     mobile: false,
   });
   await cdp.eval(`window.scrollTo(0, 0); true`);
-
 
   const transient = await cdp.eval(`(async () => {
     const root = document.documentElement;
