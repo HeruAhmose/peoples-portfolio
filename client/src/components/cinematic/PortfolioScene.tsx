@@ -73,7 +73,6 @@ const scenes = {
       ],
     ],
     source: "board",
-    study: "helm",
   },
   timeline: {
     title: "Read the archive",
@@ -103,6 +102,7 @@ const scenes = {
 
 type Scene = keyof typeof scenes;
 const galleryLenses = ["materials", "cybersecurity", "equity"] as const;
+const galleryStudies = ["helm", "califia", "bridge"] as const;
 type GalleryLens = (typeof galleryLenses)[number];
 const concept = new Set(["tamerian", "bridge", "helm"]);
 
@@ -125,6 +125,12 @@ export function PortfolioScene({
   const pending = record.steps[requested][2];
   const [, caption, image] = record.steps[step];
   const illustrated = concept.has(image);
+  const study =
+    scene === "gallery"
+      ? galleryStudies[step]
+      : "study" in record
+        ? record.study
+        : null;
   const failed = unavailable.includes(pending) && !decoded.includes(pending);
 
   useEffect(() => {
@@ -303,14 +309,12 @@ export function PortfolioScene({
         ))}
       </fieldset>
       <div className="portfolio-scene-origin">
-        {scene !== "timeline" && (
+        {scene !== "timeline" && (scene !== "gallery" || !illustrated) && (
           <a href={base + "photography/credits.html#" + record.source}>
             Photo credit
           </a>
         )}
-        {"study" in record && (
-          <a href={studio + record.study}>View the studio study ↗</a>
-        )}
+        {study && <a href={studio + study}>View the studio study ↗</a>}
         {scene === "research" && (
           <a href="#aether-genesis">Open Aether Genesis ↓</a>
         )}
