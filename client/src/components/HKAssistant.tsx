@@ -5,6 +5,7 @@ import { TRPCClientError } from "@trpc/client";
 import { trpc } from "@/lib/trpc";
 import { usePortfolioAnalytics } from "@/hooks/usePortfolioAnalytics";
 import { PUBLIC_WORLD_URLS } from "@shared/publicWorlds";
+import { credentialRegisterHref } from "@shared/aboutMe";
 
 interface Message {
   id: string;
@@ -25,6 +26,39 @@ I answer from the verified public record and keep filed facts, standing builds, 
 How may I assist you today?`;
 
 const fallbackReply = `The full assistant is temporarily unavailable. The verified public worlds remain available: Queen Califia CyberAI — ${PUBLIC_WORLD_URLS.queenCalifia} · Tamerian Materials — ${PUBLIC_WORLD_URLS.tamerian} · TechBridge Collective — ${PUBLIC_WORLD_URLS.techBridge}. The AMC materials hypothesis is summarized under Materials and Research here.`;
+
+const publicAnswerLinks = [
+  { href: credentialRegisterHref, label: "Complete credential register" },
+  { href: PUBLIC_WORLD_URLS.queenCalifia, label: "Queen Califia demo" },
+  { href: PUBLIC_WORLD_URLS.tamerian, label: "Tamerian Materials research" },
+  { href: PUBLIC_WORLD_URLS.techBridge, label: "TechBridge Collective" },
+  { href: PUBLIC_WORLD_URLS.trai, label: "TRAI ecosystem" },
+  { href: PUBLIC_WORLD_URLS.blueGold, label: "Blue-Gold Daily layer atlas" },
+] as const;
+
+function publicAnswerParts(content: string) {
+  const parts: Array<{ text: string; href?: string }> = [];
+  let remaining = content;
+  while (remaining.length) {
+    let match: (typeof publicAnswerLinks)[number] | undefined;
+    let first = remaining.length;
+    for (const candidate of publicAnswerLinks) {
+      const index = remaining.indexOf(candidate.href);
+      if (index >= 0 && index < first) {
+        first = index;
+        match = candidate;
+      }
+    }
+    if (!match) {
+      parts.push({ text: remaining });
+      break;
+    }
+    if (first > 0) parts.push({ text: remaining.slice(0, first) });
+    parts.push({ text: match.label, href: match.href });
+    remaining = remaining.slice(first + match.href.length);
+  }
+  return parts;
+}
 
 export default function HKAssistant({ isOpen, onClose }: HKAssistantProps) {
   const { logAssistantOpen } = usePortfolioAnalytics();
@@ -202,13 +236,30 @@ export default function HKAssistant({ isOpen, onClose }: HKAssistantProps) {
                   className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-lg p-3 text-sm leading-relaxed whitespace-pre-wrap ${
+                    className={`max-w-[85%] min-w-0 rounded-lg p-3 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] ${
                       message.role === "user"
                         ? "bg-primary text-primary-foreground shadow-[0_0_16px_-4px_oklch(0.65_0.25_45/0.5)]"
                         : "border border-cyan-500/15 bg-card/80 text-foreground backdrop-blur-sm"
                     }`}
                   >
-                    {message.content}
+                    {message.role === "assistant"
+                      ? publicAnswerParts(message.content).map(
+                          (part, partIndex) =>
+                            part.href ? (
+                              <a
+                                key={partIndex}
+                                href={part.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block text-cyan-100 underline underline-offset-2 focus-visible:outline focus-visible:outline-offset-2"
+                              >
+                                {part.text} ↗
+                              </a>
+                            ) : (
+                              <span key={partIndex}>{part.text}</span>
+                            )
+                        )
+                      : message.content}
                   </div>
                 </motion.div>
               ))}

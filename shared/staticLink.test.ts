@@ -54,6 +54,43 @@ describe("static H.K. public claim projection (regression)", () => {
     );
   });
 
+  it("answers credential and founder questions without unverified certifications", () => {
+    for (const prompt of [
+      "What are your certifications?",
+      "Tell me about Jonathan Peoples",
+      "Does Jonathan hold CompTIA A+?",
+    ]) {
+      const answer = hkAnswer(prompt);
+      expect(answer).toContain("CompTIA A+ ce");
+      expect(answer).toContain(
+        "https://github.com/HeruAhmose/HeruAhmose#complete-credential-register"
+      );
+      expect(answer).not.toMatch(/Tech\+|14\+ certifications/);
+    }
+  });
+
+  it("does not mistake a TechBridge credential-access question for the founder's credentials", () => {
+    expect(hkAnswer("Does TechBridge access my credentials?")).toContain(
+      "TechBridge Collective"
+    );
+    expect(hkAnswer("Does TechBridge access my credentials?")).not.toContain(
+      "CompTIA A+ ce"
+    );
+  });
+
+  it("distinguishes bench development from finished beverage evidence", () => {
+    const answer = hkAnswer("What is Blue-Gold Daily?");
+    expect(answer).toContain("bench development");
+    expect(answer).toContain("no verified finished-product");
+    expect(answer).not.toMatch(/28 mg|\bAffron\b|no CBD|no THC/i);
+  });
+
+  it("identifies the proposed Concord pilot rather than the former Triangle plan", () => {
+    expect(hkAnswer("Where is TechBridge's pilot?")).toContain(
+      "Concord, serving Cabarrus County"
+    );
+  });
+
   it("states the organism doctrine without collapsing TRAI into a portfolio", () => {
     const answer = hkAnswer("What is the Mandate of Mistrust in TRAI?");
     expect(answer).toContain("one living Sovereignty Stack");

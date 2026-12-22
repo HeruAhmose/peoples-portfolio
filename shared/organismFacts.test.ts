@@ -52,8 +52,9 @@ describe("public-safe organism facts", () => {
 
   it("pins the portzip3 accuracy refinements without exposing serial detail", () => {
     expect(publicFactFor("true-melange").status).toBe(
-      "Formulation set · entity pending"
+      "Bench development · entity pending"
     );
+    expect(publicFactFor("true-melange").evidence).toBe("planned");
     expect(publicFactFor("mela-nation").status).toBe(
       "Early development · not operating"
     );

@@ -131,7 +131,7 @@ export const CAREER_MILESTONES: CareerMilestone[] = [
     periodLabel: "2026",
     title: "TechBridge Collective",
     org: "Community technology infrastructure",
-    location: "Raleigh-Durham, NC",
+    location: "Concord / Cabarrus County, NC (proposed)",
     summary:
       "A planned digital-equity model built around paid Digital Navigators, deterministic H.K. triage, and proposed service measurement. It is not yet operating.",
     detail:

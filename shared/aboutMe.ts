@@ -12,7 +12,7 @@ export const aboutContact = {
 } as const;
 
 export const aboutHeadline =
-  "NAVY VETERAN · FOUNDER · INVENTOR · SYSTEMS BUILDER";
+  "U.S. NAVY VETERAN · FOUNDER · INVENTOR · COMPTIA A+ CERTIFIED";
 
 export const aboutSummary =
   "Born in Salisbury and raised in Kannapolis, North Carolina, Jonathan Peoples carries a through-line from football and military service into materials innovation, cybersecurity, and community technology. The portfolio is not a résumé of unrelated jobs; it is a living map of the systems he is building now.";
@@ -125,6 +125,34 @@ export const linkedInLicensesAndCertifications: LinkedInCredential[] = [
     issued: "Mar 2025",
     credentialHref:
       "https://www.credly.com/badges/a4e76a58-9cc9-4d03-9167-64db2475778a",
+  },
+] as const;
+
+export const credentialRegisterHref =
+  "https://github.com/HeruAhmose/HeruAhmose#complete-credential-register";
+
+export const credentialHighlights = [
+  {
+    title: "CompTIA A+ ce",
+    status: "Issuer-confirmed industry certification",
+    summary: "Issued June 27, 2025 · expires June 27, 2028",
+    href: "https://www.credly.com/badges/8159c509-8f43-4c08-a186-c24749bafffa/linked_in_profile",
+    action: "Verify certification",
+  },
+  {
+    title: "NPower Tech Fundamentals",
+    status: "Issuer-confirmed training completion",
+    summary: "Certificate of Achievement · 2025",
+    href: "https://credsverse.com/credentials/6253bf13-2f6c-43b0-8e22-9db70457b4fd?preview=1",
+    action: "Verify completion",
+  },
+  {
+    title: "NPower Leadership & Go Getter Awards",
+    status: "Original award documents reviewed",
+    summary:
+      "Egregia Cum Laude · July 8, 2025; original certificates documented, not separate industry certifications.",
+    href: "https://www.linkedin.com/in/jonathanpeoples/",
+    action: "See Featured evidence",
   },
 ] as const;
 
