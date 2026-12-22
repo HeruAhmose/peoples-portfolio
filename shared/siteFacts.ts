@@ -9,7 +9,7 @@ export const TAMERIAN_PATENT = {
   publicStatus: publicFactFor("tamerian").status,
   filedDate: "December 11, 2025",
   claimCount: 25,
-  status: "Patent pending",
+  status: "Historical filing record only",
 } as const;
 
 export const TECHBRIDGE_SPAN_IMPACT_URL =

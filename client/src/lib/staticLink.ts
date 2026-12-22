@@ -42,7 +42,7 @@ const HK_KNOWLEDGE: Entry[] = [
   },
   {
     match: /patent|claim|filed|provisional/i,
-    answer: `The hemp-carbon matrix work is recorded in the verified facts layer as ${organStatus("tamerian")}. Public presentation intentionally omits the application number and nonpublic filing detail.`,
+    answer: `The hemp-carbon matrix work is recorded in the verified facts layer as ${organStatus("tamerian")}. The filing was made December 11, 2025; no current legal status is represented. Public presentation intentionally omits the application number and nonpublic filing detail.`,
   },
   {
     match: /tamerian|material|composite|carbon|pyrolysis|skeleton/i,

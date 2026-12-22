@@ -74,6 +74,11 @@ describe("public-safe organism facts", () => {
     const legacyApplicationLabel = ["U.S.", "App.", "No."].join(" ");
 
     expect(TAMERIAN_PATENT.publicStatus).toBe(publicFactFor("tamerian").status);
+    expect(TAMERIAN_PATENT.status).toBe("Historical filing record only");
+    expect(HK_SYSTEM_CONTEXT).not.toMatch(
+      /patent[- ]pending|patent[- ]protected/i
+    );
+    expect(HK_SYSTEM_CONTEXT).toContain("historical filing");
     expect(JSON.stringify(TAMERIAN_PATENT)).not.toMatch(/63\/?934/i);
     expect(JSON.stringify(TAMERIAN_PATENT)).not.toContain("applicationNo");
     expect(HK_SYSTEM_CONTEXT).toContain("U.S. provisional filed");
