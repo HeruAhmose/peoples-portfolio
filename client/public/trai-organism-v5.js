@@ -2585,7 +2585,9 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
 
   function syncLauncherToIntroduction() {
     if (!state.launcher) return;
-    var intro = document.querySelector('[role="dialog"][aria-modal="true"][aria-label$="introduction"]');
+    var intro = document.querySelector(
+      '[role="dialog"][aria-modal="true"][aria-label$="introduction"]'
+    );
     var mount = intro || document.body;
     if (state.launcher.parentNode !== mount) mount.appendChild(state.launcher);
   }
