@@ -35,6 +35,12 @@ function organStatus(key: OrganKey): string {
 
 const HK_KNOWLEDGE: Entry[] = [
   {
+    match:
+      /certifications?|credential register|professional credentials|(?:your|his|founder|jonathan['’]s) credentials|comptia|npower|leadership award|go getter award/i,
+    answer:
+      "Jonathan Peoples holds issuer-confirmed CompTIA A+ ce, issued June 27, 2025 and expiring June 27, 2028. NPower Tech Fundamentals completion is issuer-confirmed; the Leadership and Go Getter Awards are documented by original award certificates. The full register distinguishes training, honors and industry certifications: https://github.com/HeruAhmose/HeruAhmose#complete-credential-register.",
+  },
+  {
     match: /patent|claim|filed|provisional/i,
     answer: `The hemp-carbon matrix work is recorded in the verified facts layer as ${organStatus("tamerian")}. Public presentation intentionally omits the application number and nonpublic filing detail.`,
   },
@@ -44,7 +50,7 @@ const HK_KNOWLEDGE: Entry[] = [
   },
   {
     match: /melange|saffron|blue.?gold|beverage|drink|\bphi\b|cbd|thc|heart/i,
-    answer: `True Mélange Φ is the heart. ${organStatus("true-melange")}. First product is Blue-Gold Daily, a 12 oz can with 28 mg Affron® saffron at ISO 3632 Category I. Hemp content is hempseed oil and hemp seed protein only — no CBD, no THC. It has no internal page on this site yet; the live True Mélange / Blue Gold world is at ${PUBLIC_WORLD_URLS.blueGold}.`,
+    answer: `True Mélange Φ is the heart. ${organStatus("true-melange")}. Blue-Gold Daily is the proposed first saffron tea in bench development. Hempseed-derived ingredients are considered; there are no verified finished-product cannabinoid or health results presented. See the public product-development world at ${PUBLIC_WORLD_URLS.blueGold}.`,
   },
   {
     match: /califia|cyber|secur|\bai\b|brain|threat|attack/i,
@@ -52,7 +58,7 @@ const HK_KNOWLEDGE: Entry[] = [
   },
   {
     match: /techbridge|navigator|hub|digital divide|horace|community|hands/i,
-    answer: `TechBridge Collective is a planned community-technology hub model built around paid Digital Navigators and deterministic H.K. triage. The Year 1 figures—two hubs and four Navigators—are planning targets, not operating results, schedules, or signed host commitments. It is named for Horace King, the bridge builder born into slavery who connected communities across the American South. ${organStatus("techbridge")}. See the Community Impact page.`,
+    answer: `TechBridge Collective is a planned community-technology hub model with the first proposed pilot in Concord, serving Cabarrus County, built around paid Digital Navigators and deterministic H.K. triage. The Year 1 figures—two hubs and four Navigators—are planning targets, not operating results, schedules, or signed host commitments. It is named for Horace King, the bridge builder born into slavery who connected communities across the American South. ${organStatus("techbridge")}. See the Community Impact page.`,
   },
   {
     match: /foundation|nonprofit|508|charit|give|donat|lymphatic/i,
@@ -70,7 +76,7 @@ const HK_KNOWLEDGE: Entry[] = [
     match:
       /founder|jonathan|\bjon\b|peoples|who (are|is) you|navy|veteran|background|career/i,
     answer:
-      "Jonathan Peoples is a U.S. Navy veteran based in Concord, North Carolina, holding CompTIA A+ and Tech+ among 14+ certifications. He is the founder and inventor across all seven organs of the TRAI organism. The Founder Journey page has the timeline.",
+      "Jonathan Peoples is a U.S. Navy veteran based in Concord, North Carolina, with issuer-confirmed CompTIA A+ ce and documented NPower Tech Fundamentals completion and awards. His professional credential register distinguishes training, award and industry-certification evidence: https://github.com/HeruAhmose/HeruAhmose#complete-credential-register. He is founder and inventor across the TRAI organism.",
   },
   {
     match:

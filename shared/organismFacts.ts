@@ -50,9 +50,9 @@ export const ORGAN_FACTS = {
   },
   "true-melange": {
     claim: "build",
-    evidence: "operational",
+    evidence: "planned",
     maturity: "entity-pending",
-    status: "Formulation set · entity pending",
+    status: "Bench development · entity pending",
     evidenceRef: "verified-facts:true-melange-formulation",
   },
   "queen-califia": {

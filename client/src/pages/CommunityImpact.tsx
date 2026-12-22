@@ -296,19 +296,19 @@ export default function CommunityImpact({
             {[
               {
                 name: "Initial community-host cohort",
-                location: "Raleigh–Durham planning area",
+                location: "Concord / Cabarrus County · proposed",
                 status: "YEAR 1 TARGET",
                 hours: `${TECHBRIDGE_ROLLOUT.year1Hubs} hubs · contingent`,
               },
               {
                 name: "Paid Digital Navigator cohort",
-                location: "Raleigh–Durham planning area",
+                location: "Concord / Cabarrus County · proposed",
                 status: "YEAR 1 TARGET",
                 hours: `${TECHBRIDGE_ROLLOUT.year1Navigators} roles · contingent`,
               },
               {
                 name: "Expansion cohort",
-                location: "Triangle planning area",
+                location: "Wider Cabarrus County · conditional on pilot",
                 status: "YEAR 2 TARGET",
                 hours: `${TECHBRIDGE_ROLLOUT.year2Hubs} total hubs · contingent`,
               },

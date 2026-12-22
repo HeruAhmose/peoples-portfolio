@@ -13,6 +13,8 @@ import {
   aboutSkillBullets,
   aboutSummary,
   currentWorlds,
+  credentialHighlights,
+  credentialRegisterHref,
   founderOriginFacts,
   founderThesis,
 } from "@shared/aboutMe";
@@ -196,6 +198,86 @@ export default function AboutMeSection() {
               </motion.div>
             </div>
           </div>
+
+          <section
+            id="credential-evidence"
+            aria-labelledby="credential-evidence-title"
+            className="mt-10 min-w-0 border-y border-cyan-300/25 py-8 scroll-mt-24"
+          >
+            <div className="grid gap-5 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
+              <div>
+                <p className="font-mono text-xs tracking-[0.18em] text-cyan-200">
+                  Professional credentials
+                </p>
+                <h3
+                  id="credential-evidence-title"
+                  className="font-display mt-2 text-2xl font-semibold text-foreground md:text-3xl"
+                >
+                  Training. Distinction. Evidence.
+                </h3>
+                <p className="mt-3 text-sm leading-7 text-foreground/80">
+                  Credentials, awards and training records are different forms
+                  of evidence, not interchangeable titles. Inspect the original
+                  issuer links and the complete credential register.
+                </p>
+              </div>
+              <ol className="min-w-0 divide-y divide-cyan-300/20 border-y border-cyan-300/20">
+                {credentialHighlights.map((item, i) => (
+                  <li
+                    key={item.title}
+                    className="grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] gap-3 py-4"
+                  >
+                    <span className="font-mono text-sm font-semibold text-cyan-200 pt-1">
+                      0{i + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs text-amber-200">
+                        {item.status}
+                      </p>
+                      <h4 className="font-display mt-1 text-lg font-semibold text-foreground">
+                        {item.title}
+                      </h4>
+                      <p className="mt-1 text-sm leading-6 text-foreground/80">
+                        {item.summary}
+                      </p>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-12 max-w-full scroll-my-24 items-center gap-2 text-sm text-cyan-100 underline underline-offset-4 focus-visible:outline focus-visible:outline-offset-4"
+                      >
+                        {item.action}{" "}
+                        <ExternalLink
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0"
+                        />
+                      </a>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border border-cyan-300/25 bg-cyan-300/[0.035] p-4">
+              <p className="min-w-0 max-w-xl text-sm leading-6 text-foreground/80">
+                The December 22, 2026 register distinguishes 74 issuer-linked
+                records, one separately document-supported record and two
+                holder-confirmed badges awaiting independent badge-specific
+                verification. These are not 77 separate industry certifications.
+              </p>
+              <a
+                href={credentialRegisterHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mx-auto inline-flex min-h-12 max-w-full scroll-my-24 items-center gap-2 text-sm font-medium text-cyan-100 underline underline-offset-4 focus-visible:outline focus-visible:outline-offset-4"
+              >
+                Complete credential register{" "}
+                <ExternalLink
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                />
+              </a>
+            </div>
+          </section>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="rounded-3xl border border-white/8 bg-black/20 p-5 md:p-6">
