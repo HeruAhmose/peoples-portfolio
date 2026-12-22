@@ -38,6 +38,9 @@ describe("static H.K. public claim projection (regression)", () => {
   it("does not emit the provisional application number", () => {
     const answer = hkAnswer("Tell me about the patent filing");
     expect(answer).toContain("U.S. provisional filed");
+    expect(answer).toContain("December 11, 2025");
+    expect(answer).toContain("no current legal status is represented");
+    expect(answer).not.toMatch(/patent[- ]pending|patent[- ]protected/i);
     expect(answer).not.toMatch(/63\/?934/i);
   });
 

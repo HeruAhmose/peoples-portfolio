@@ -28,6 +28,12 @@ const failures = [];
 
 const forbidden = [
   {
+    pattern:
+      /\b(?:patent[- ]pending|patent[- ]protected|patent applicant|patent estate)\b/i,
+    reason:
+      "only the dated historical filing is represented; do not assert active patent status",
+  },
+  {
     pattern: /queencalifia-cyberai\.web\.app|qc\.tamerian-materials\.com/i,
     reason: "retired Queen Califia endpoint",
   },

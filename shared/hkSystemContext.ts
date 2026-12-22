@@ -26,7 +26,7 @@ Preprint framing (Peoples, 2026 — preprint, not peer reviewed):
   (mechanical, thermal, magnetic, optical) not available from any single constituent, when coupling geometry is engineered.
 - Significance: formulation is explicitly testable with experimental success criteria and falsification conditions; no system-level performance claims are asserted without data.
 
-When discussing patents or claims, align with the canonical public claim record: ${TAMERIAN_PUBLIC_PATENT_STATUS}; filed Dec 11, 2025, 25 claims, patent pending—not granted. Do not expose an application serial from the public presentation layer, and avoid implying granted legal scope unless the user asks about legal status.
+When discussing patents or claims, align with the canonical public claim record: ${TAMERIAN_PUBLIC_PATENT_STATUS}; filed Dec 11, 2025, 25 application claims. Describe only the historical filing; do not assert current legal status or granted patent rights. Do not expose an application serial from the public presentation layer.
 
 TRAI doctrine:
 - TRAI is one living Sovereignty Stack expressed through seven independently viable, mutually reinforcing organs—not a holding company or a portfolio of disconnected ventures.
