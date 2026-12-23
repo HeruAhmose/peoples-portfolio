@@ -1,4 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Route, Switch, useLocation } from "wouter";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,6 +19,7 @@ import Home from "./pages/Home";
 import PageLoadFallback from "./components/PageLoadFallback";
 import { useAudioSystem } from "./hooks/useAudioSystem";
 import { consumeFreshPeoplesPortalArrival } from "./lib/worldPortalArrival";
+import { appendRoutePaths } from "./lib/routeRegistry";
 
 const MaterialsScience = lazy(() => import("./pages/MaterialsScience"));
 const CommunityImpact = lazy(() => import("./pages/CommunityImpact"));
@@ -50,6 +59,20 @@ const SECTION_TITLES: Record<string, string> = {
   timeline: "Founder Journey | Jonathan Peoples",
 };
 
+// Retain the existing route-discovery contract in first-party code instead
+// of patching a specific installed Wouter version. Derive the registry from
+// the actual routes, including children of React fragments.
+function RegisteredSwitch({ children }: { children: ReactNode }) {
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    const routeWindow = window as Window & { __WOUTER_ROUTES__?: string[] };
+    const registered = (routeWindow.__WOUTER_ROUTES__ ??= []);
+    appendRoutePaths(children, registered);
+  }, [children]);
+
+  return <Switch>{children}</Switch>;
+}
+
 function Router({
   activeSection,
   onNavigate,
@@ -58,7 +81,7 @@ function Router({
   onNavigate: (section: string) => void;
 }) {
   return (
-    <Switch>
+    <RegisteredSwitch>
       <Route
         path="/"
         component={() => (
@@ -112,7 +135,7 @@ function Router({
           <NotFound />
         </Suspense>
       </Route>
-    </Switch>
+    </RegisteredSwitch>
   );
 }
 
