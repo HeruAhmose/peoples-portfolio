@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -65,6 +66,7 @@ export default function Navigation({
 
   return (
     <motion.nav
+      aria-label="Primary"
       className="cyber-nav-glow fixed top-0 right-0 left-0 z-40 border-b border-[color:color-mix(in_oklch,var(--cyan)_32%,var(--afro-copper))] bg-[color:color-mix(in_oklch,var(--background)_68%,transparent)] backdrop-blur-xl backdrop-saturate-150"
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -95,6 +97,7 @@ export default function Navigation({
             <motion.button
               key={section.id}
               type="button"
+              aria-current={activeSection === section.id ? "page" : undefined}
               onClick={() => onNavigate(section.id)}
               onPointerEnter={() => prefetchSection(section.id)}
               onMouseEnter={() => setHoveredSection(section.id)}
@@ -142,22 +145,28 @@ export default function Navigation({
               side="right"
               className="w-[min(100vw,20rem)] border-l border-cyan-500/20 bg-card/95 backdrop-blur-xl"
             >
-              <SheetHeader>
+              <SheetHeader className="shrink-0">
                 <SheetTitle className="font-display text-xs font-semibold tracking-[0.28em] text-primary">
                   SECTORS
                 </SheetTitle>
+                <SheetDescription className="sr-only">
+                  Choose a portfolio section.
+                </SheetDescription>
               </SheetHeader>
               <nav
-                className="mt-6 flex flex-col gap-1 px-2"
+                className="mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-4"
                 aria-label="Mobile"
               >
                 {sections.map(section => (
                   <button
                     key={section.id}
                     type="button"
+                    aria-current={
+                      activeSection === section.id ? "page" : undefined
+                    }
                     onClick={() => go(section.id)}
                     onPointerEnter={() => prefetchSection(section.id)}
-                    className={`rounded-lg border px-4 py-3 text-left font-mono text-sm tracking-[0.14em] transition-colors ${
+                    className={`shrink-0 rounded-lg border px-4 py-3 text-left font-mono text-sm tracking-[0.14em] transition-colors ${
                       activeSection === section.id
                         ? "border-primary/40 bg-primary/15 text-primary shadow-[inset_0_0_20px_oklch(0.65_0.25_45/0.12)]"
                         : "border-transparent text-muted-foreground hover:border-border hover:bg-muted/40 hover:text-foreground"

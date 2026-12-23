@@ -160,6 +160,7 @@ function App() {
   });
   const [hkAssistantOpen, setHkAssistantOpen] = useState(false);
   const hkLauncherRef = useRef<HTMLButtonElement>(null);
+  const mainContentRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     document.documentElement.classList.add("dark");
@@ -203,6 +204,19 @@ function App() {
 
           {!showAwakening && (
             <>
+              <a
+                href="#peoples-main"
+                onClick={event => {
+                  const main = mainContentRef.current;
+                  if (!main) return;
+                  event.preventDefault();
+                  main.focus();
+                  main.scrollIntoView({ block: "start", behavior: "instant" });
+                }}
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[2147482500] focus:rounded-lg focus:border focus:border-primary focus:bg-background focus:px-4 focus:py-3 focus:font-semibold focus:text-foreground focus:outline-2 focus:outline-primary"
+              >
+                Skip to main content
+              </a>
               <Navigation
                 activeSection={activeSection}
                 onNavigate={handleNavigate}
@@ -210,7 +224,12 @@ function App() {
                 onAudioToggle={toggleMute}
               />
 
-              <main className="relative z-10 min-h-screen portfolio-story overflow-x-hidden pt-16">
+              <main
+                id="peoples-main"
+                ref={mainContentRef}
+                tabIndex={-1}
+                className="relative z-10 min-h-screen portfolio-story overflow-x-hidden pt-16"
+              >
                 <div className="relative z-10">
                   <Router
                     activeSection={activeSection}
