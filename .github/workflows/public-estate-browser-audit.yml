@@ -1,0 +1,395 @@
+name: Public estate browser audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/public-estate-browser-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - name: Audit source-inventoried public pages without authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/public-estate-audit"
+          mkdir -m 0700 "$evidence"
+          export AUDIT_EVIDENCE="$evidence"
+          git rev-parse HEAD > "$evidence/tested-commit.txt"
+          chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --no-first-run --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir="$RUNNER_TEMP/public-estate-chrome" about:blank > "$RUNNER_TEMP/public-estate-chrome.log" 2>&1 &
+          chrome_pid=$!
+          trap 'kill "$chrome_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:9222/json/version >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:9222/json/version >/dev/null
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+          import { join } from "node:path";
+          import { createHash } from "node:crypto";
+          import { lookup } from "node:dns/promises";
+
+          const out = process.env.AUDIT_EVIDENCE;
+          const cdp = "http://127.0.0.1:9222";
+          const sites = [
+            { id: "peoples", base: "https://heruahmose.github.io/peoples-portfolio/", routes: ["", "materials/", "community/", "research/", "gallery/", "timeline/"] },
+            { id: "trai", base: "https://heruahmose.github.io/trai-portfolio/", routes: ["", "case-studies/", "materials/", "community/", "research/", "timeline/", "patent-claims/", "energy/", "manufacturing/", "quantum/", "applications/", "true-melange/", "queen-califia/", "mela-nation/", "melanina/", "nu-ta-meri/", "trai-coin/", "founder/", "peoples-foundation/", "contact/"] },
+            { id: "bluegold-pages", base: "https://heruahmose.github.io/blue-gold-daily/", routes: ["", "product.html", "layers.html", "science.html", "organism.html", "mission.html", "join.html"] },
+            { id: "bluegold-domain", base: "https://bluegolddaily.com/", routes: ["", "product.html", "layers.html", "science.html", "organism.html", "mission.html", "join.html"], alias: true },
+            { id: "tamerian", base: "https://tamerian-materials.com/", routes: [""], anchors: ["tech", "comp", "energy", "mfg", "quantum", "apps", "ip", "about", "contact"] },
+            { id: "tamerian-pages", base: "https://tamerian-materials.pages.dev/", routes: [""], alias: true },
+            { id: "techbridge", base: "https://techbridge-collective.org/", routes: ["", "get-help", "host-a-hub", "impact", "about", "dashboard"] },
+            { id: "queen-califia", base: "https://heruahmose.github.io/QueenCalifia-CyberAI/", routes: [""] },
+            { id: "queen-califia-firebase", base: "https://queencalifia-cyberai.web.app/", routes: [""], alias: true }
+          ];
+          const viewports = [
+            { name: "desktop", width: 1440, height: 1000, mobile: false },
+            { name: "mobile", width: 390, height: 844, mobile: true }
+          ];
+          const origins = new Set(sites.map(site => new URL(site.base).origin));
+          const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const cleanUrl = raw => {
+            try {
+              const url = new URL(raw);
+              return url.origin + url.pathname;
+            } catch {
+              return "[non-http]";
+            }
+          };
+          const sha = value => createHash("sha256").update(value).digest("hex");
+          const report = { schema: "public-estate-audit-v1", started: new Date().toISOString(), sites, viewports, results: [], limits: ["public unauthenticated pages only", "no submissions; only source-verified non-privileged intro skip controls", "non-GET/HEAD requests denied", "viewport captures only", "alias findings distinguished from primary endpoints", "no native security dashboard access"] };
+          function persist() {
+            writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
+          }
+          report.dns = [];
+          for (const hostname of new Set(sites.map(site => new URL(site.base).hostname))) {
+            try {
+              const addresses = await lookup(hostname, { all: true });
+              report.dns.push({ hostname, addresses });
+            } catch (error) {
+              report.dns.push({ hostname, error: error.code || "lookup-error" });
+            }
+          }
+          persist();
+          async function cdpTab() {
+            const response = await fetch(cdp + "/json/new?about:blank", { method: "PUT" });
+            if (!response.ok) throw new Error("CDP target creation failed");
+            const target = await response.json();
+            const socket = new WebSocket(target.webSocketDebuggerUrl);
+            await new Promise((resolve, reject) => {
+              const timer = setTimeout(() => reject(new Error("CDP connection timeout")), 10000);
+              socket.addEventListener("open", () => { clearTimeout(timer); resolve(); }, { once: true });
+              socket.addEventListener("error", () => { clearTimeout(timer); reject(new Error("CDP connection error")); }, { once: true });
+            });
+            let sequence = 0;
+            const pending = new Map();
+            const events = [];
+            function send(method, params = {}) {
+              const id = ++sequence;
+              return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => { pending.delete(id); reject(new Error(method + " timeout")); }, 20000);
+                pending.set(id, { resolve, reject, timer });
+                socket.send(JSON.stringify({ id, method, params }));
+              });
+            }
+            let blocked = 0;
+            socket.addEventListener("message", event => {
+              const msg = JSON.parse(event.data);
+              if (msg.id) {
+                const p = pending.get(msg.id);
+                if (!p) return;
+                clearTimeout(p.timer);
+                pending.delete(msg.id);
+                if (msg.error) p.reject(new Error("CDP command failed: " + msg.error.code));
+                else p.resolve(msg.result);
+                return;
+              }
+              if (msg.method === "Fetch.requestPaused") {
+                const p = msg.params;
+                let allowed = ["GET", "HEAD"].includes(p.request.method);
+                if (p.resourceType === "Document") {
+                  try { allowed = allowed && origins.has(new URL(p.request.url).origin); }
+                  catch { allowed = false; }
+                }
+                if (!allowed) blocked++;
+                void send(allowed ? "Fetch.continueRequest" : "Fetch.failRequest", allowed ? { requestId: p.requestId } : { requestId: p.requestId, errorReason: "BlockedByClient" }).catch(() => {});
+              } else if (["Network.responseReceived", "Runtime.exceptionThrown"].includes(msg.method)) {
+                events.push(msg);
+              }
+            });
+            return { send, events, blocked: () => blocked, close: async () => {
+              socket.close();
+              await fetch(cdp + "/json/close/" + encodeURIComponent(target.id)).catch(() => {});
+            } };
+          }
+          // Creative evidence is not a numerical aesthetic score. Inventory
+          // rendered artwork, including offscreen/lazy imagery, and preserve
+          // bounded scroll samples for independent human review.
+          async function inspectArtwork(send, site, index, viewport) {
+            const expression = "(" + (() => {
+              const clean = raw => {
+                if (!raw) return "";
+                try {
+                  const u = new URL(raw, location.href);
+                  return /^https?:$/.test(u.protocol) ? u.origin + u.pathname : "[" + u.protocol + "]";
+                } catch { return "[unresolved]"; }
+              };
+              const size = el => {
+                const r = el.getBoundingClientRect();
+                return { width: Math.round(r.width), height: Math.round(r.height), y: Math.round(r.top + scrollY) };
+              };
+              const text = value => (value || "").trim().replace(/\s+/g, " ").slice(0, 240);
+              const items = [];
+              for (const img of document.images) {
+                const d = size(img);
+                if (d.width < 64 || d.height < 48) continue;
+                items.push({ kind: "img", source: clean(img.currentSrc || img.src), ...d, intrinsicWidth: img.naturalWidth, intrinsicHeight: img.naturalHeight, loaded: img.complete && img.naturalWidth > 0, alt: text(img.alt), caption: text(img.closest("figure")?.querySelector("figcaption")?.innerText) });
+              }
+              for (const video of document.querySelectorAll("video")) {
+                const d = size(video);
+                if (d.width < 100 || d.height < 70) continue;
+                items.push({ kind: "video", source: clean(video.currentSrc || video.src), poster: clean(video.poster), ...d, intrinsicWidth: video.videoWidth, intrinsicHeight: video.videoHeight, caption: text(video.closest("figure")?.querySelector("figcaption")?.innerText) });
+              }
+              for (const el of document.querySelectorAll("svg,canvas")) {
+                const d = size(el);
+                if (d.width < 120 || d.height < 80) continue;
+                items.push({ kind: el.tagName.toLowerCase(), source: "", ...d, label: text(el.getAttribute("aria-label") || el.querySelector("title")?.textContent), viewBox: el.getAttribute("viewBox") || "" });
+              }
+              let scanned = 0;
+              for (const el of document.querySelectorAll("body, body *")) {
+                if (++scanned > 12000) break;
+                const d = size(el);
+                if (d.width < 120 || d.height < 80) continue;
+                for (const pseudo of [null, "::before", "::after"]) {
+                  const bg = getComputedStyle(el, pseudo).backgroundImage;
+                  if (!bg || !bg.includes("url(")) continue;
+                  for (const m of bg.matchAll(/url\(["']?(.*?)["']?\)/g)) {
+                    items.push({ kind: "background", source: clean(m[1]), ...d, pseudo: pseudo || "" });
+                  }
+                }
+              }
+              return { items, scanned, height: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0), viewportHeight: innerHeight, scroll: scrollY };
+            }).toString() + ")()";
+            const records = new Map();
+            const frames = [];
+            const evaluate = async expression => (await send("Runtime.evaluate", { expression, returnByValue: true })).result?.value;
+            const first = await evaluate(expression);
+            if (!first) throw new Error("artwork inventory unavailable");
+            // At most 18 scroll samples per page, up to 24,000 CSS px. Report
+            // the actual interval and coverage instead of claiming full depth.
+            const limit = Math.min(24000, Math.max(0, first.height - first.viewportHeight));
+            const interval = Math.max(1, Math.floor(first.viewportHeight * .72));
+            const steps = Math.min(18, Math.ceil(limit / interval) + 1);
+            let last = first;
+            let truncated = false;
+            try {
+              for (let i = 0; i < steps; i++) {
+                const y = steps === 1 ? 0 : Math.round(limit * i / (steps - 1));
+                await evaluate("window.scrollTo({top:" + y + ",behavior:'instant'}); true");
+                await wait(180);
+                const snapshot = await evaluate(expression);
+                if (!snapshot) continue;
+                last = snapshot;
+                for (const item of snapshot.items) {
+                  const key = [item.kind, item.source, item.poster, item.label, item.pseudo, Math.round(item.y / 20), item.width, item.height].join("|");
+                  if (records.size >= 500 && !records.has(key)) { truncated = true; continue; }
+                  const old = records.get(key);
+                  if (!old || item.loaded || !old.loaded) records.set(key, item);
+                }
+                if (i > 0 && (i === Math.round((steps-1)/2) || i === steps-1)) {
+                  const capture = await send("Page.captureScreenshot", { format: "jpeg", quality: 84, captureBeyondViewport: false });
+                  const name = site.id + "-" + index + "-" + viewport.name + "-art-depth-" + i + ".jpg";
+                  writeFileSync(join(out, name), Buffer.from(capture.data, "base64"));
+                  frames.push({ file: name, scrollY: snapshot.scroll });
+                }
+              }
+            } finally {
+              await evaluate("window.scrollTo({top:0,behavior:'instant'}); true");
+              await wait(250);
+            }
+            const assets = [...records.values()];
+            return { review: "PENDING_HUMAN_VISUAL_ACCEPTANCE", assets, frames, sampleCount: steps, maxScroll: limit, finalPageHeight: last.height, bottomSampleReached: last.scroll >= last.height-last.viewportHeight-2, recordLimitReached: truncated, scanLimitReached: last.scanned > 12000, scope: "Rendered public DOM; bounded scroll samples; excludes hidden states, authenticated surfaces, and interaction-only assets." };
+          }
+          async function audit(site, route, viewport, index) {
+            const url = new URL(route, site.base).href;
+            const row = { site: site.id, alias: !!site.alias, route, requested: url, viewport: viewport.name, status: "ERROR", issues: [] };
+            let tab;
+            try {
+              tab = await cdpTab();
+              const send = tab.send;
+              await send("Page.enable");
+              await send("Runtime.enable");
+              await send("Network.enable");
+              await send("Network.setCacheDisabled", { cacheDisabled: true });
+              await send("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] });
+              await send("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: viewport.mobile, screenWidth: viewport.width, screenHeight: viewport.height });
+              await send("Emulation.setTouchEmulationEnabled", { enabled: viewport.mobile });
+              const nav = await send("Page.navigate", { url });
+              if (nav.errorText) {
+                row.navigationError = nav.errorText;
+                row.issues.push("navigation-error");
+              }
+              const expression = "(" + (() => {
+                const text = (document.body?.innerText || "").trim();
+                return {
+                  ready: document.readyState,
+                  title: document.title,
+                  url: location.origin + location.pathname,
+                  bodyLength: text.length,
+                  text,
+                  headings: [...document.querySelectorAll("h1,h2")].filter(x => x.getClientRects().length).slice(0, 12).map(x => (x.innerText || "").trim().slice(0, 150)),
+                  width: document.documentElement.clientWidth,
+                  scrollWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
+                  brokenImages: [...document.images].filter(x => x.complete && x.naturalWidth === 0 && x.getClientRects().length).map(x => ({ src: x.currentSrc || x.src, alt: x.alt })),
+                  splash: !!document.querySelector("#trai-intro"),
+                  introLabels: [...document.querySelectorAll('[role="dialog"]')].filter(x => x.getClientRects().length).map(x => x.getAttribute("aria-label") || ""),
+                  mainHeadings: [...document.querySelectorAll("main h1, main h2")].filter(x => x.getClientRects().length).slice(0, 12).map(x => (x.innerText || "").trim().slice(0, 150)),
+                  anchors: [...document.querySelectorAll("[id]")].map(x => x.id),
+                  links: [...document.querySelectorAll("a[href]")].map(x => x.href)
+                };
+              }).toString() + ")()";
+              let dom;
+              for (let tries = 0; tries < 30; tries++) {
+                try {
+                  const result = await send("Runtime.evaluate", { expression, returnByValue: true });
+                  dom = result.result?.value;
+                  if (dom && dom.ready === "complete" && dom.bodyLength >= 100) break;
+                } catch {}
+                await wait(500);
+              }
+              // The first pass proved that visible DOM text can be measured
+              // while an opaque introduction still covers the viewport.
+              // Keep initial captures; only use source-reviewed presentation
+              // controls, never operational buttons or arbitrary page links.
+              row.introActions = [];
+              if (!nav.errorText && !site.id.startsWith("queen-califia")) {
+                const initial = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+                row.initialScreenshot = site.id + "-" + index + "-" + viewport.name + "-initial.png";
+                writeFileSync(join(out, row.initialScreenshot), Buffer.from(initial.data, "base64"));
+                const skipExpr = "(" + ((siteId) => {
+                  const visible = b => b.getClientRects().length && !b.disabled;
+                  const splash = document.querySelector('#trai-intro button[aria-label="Skip the introduction"]');
+                  if (splash && visible(splash)) { splash.click(); return "shared-cinematic-skip"; }
+                  const labels = {
+                    peoples: ["Peoples Portfolio cinematic introduction"],
+                    trai: ["TRAI ceremonial introduction", "Manufacturing introduction", "Application Directions introduction", "Energy Harvesting introduction", "Quantum Research introduction"],
+                    tamerian: ["Tamerian cinematic introduction"],
+                    "tamerian-pages": ["Tamerian cinematic introduction"],
+                    techbridge: ["TechBridge Collective opening bridge sequence"]
+                  };
+                  for (const dialog of document.querySelectorAll('[role="dialog"]')) {
+                    if (!(labels[siteId] || []).includes(dialog.getAttribute("aria-label"))) continue;
+                    const button = [...dialog.querySelectorAll('button[type="button"], button:not([type])')].find(b => visible(b) && /^(Skip intro(?: →)?|SKIP TO ENTRY)$/i.test(b.textContent.trim()));
+                    if (button) { button.click(); return dialog.getAttribute("aria-label"); }
+                  }
+                  return null;
+                }).toString() + ")(" + JSON.stringify(site.id) + ")";
+                for (let tries = 0; tries < 24; tries++) {
+                  const checked = await send("Runtime.evaluate", { expression: skipExpr, returnByValue: true });
+                  if (checked.result?.value) row.introActions.push(checked.result.value);
+                  await wait(400);
+                  const snapshot = await send("Runtime.evaluate", { expression, returnByValue: true });
+                  dom = snapshot.result?.value;
+                  if (tries >= 5 && dom && !dom.splash && !dom.introLabels.some(label => /introduction|opening bridge sequence/i.test(label)) && dom.ready === "complete" && dom.bodyLength >= 100) break;
+                }
+              }
+              await wait(1200);
+              const result = await send("Runtime.evaluate", { expression, returnByValue: true });
+              dom = result.result?.value || dom;
+              if (!dom) throw new Error("DOM unavailable");
+              const docs = tab.events.filter(x => x.method === "Network.responseReceived" && x.params.type === "Document" && x.params.frameId === nav.frameId);
+              row.http = docs.at(-1)?.params.response.status ?? null;
+              row.finalUrl = dom.url;
+              row.title = dom.title;
+              row.headings = dom.headings;
+              row.bodyLength = dom.bodyLength;
+              row.bodyHash = sha(dom.text.replace(/\s+/g, " "));
+              row.overflowPixels = Math.max(0, dom.scrollWidth - dom.width);
+              row.brokenImages = dom.brokenImages.length;
+              row.brokenImageDetails = dom.brokenImages.map(x => ({ src: cleanUrl(x.src), alt: x.alt.slice(0, 100) }));
+              row.remainingIntroLabels = dom.introLabels;
+              row.mainHeadings = dom.mainHeadings;
+              if (!site.id.startsWith("queen-califia") && (dom.splash || dom.introLabels.some(label => /introduction|opening bridge sequence/i.test(label)))) row.issues.push("intro-obscures-content");
+              row.runtimeExceptions = tab.events.filter(x => x.method === "Runtime.exceptionThrown").length;
+              row.blockedNonReadOrOffsiteDocuments = tab.blocked();
+              row.firstPartyFailedResources = tab.events.filter(x => x.method === "Network.responseReceived" && x.params.response.status >= 400 && cleanUrl(x.params.response.url).startsWith(new URL(site.base).origin + "/")).map(x => ({ path: cleanUrl(x.params.response.url), type: x.params.type, status: x.params.response.status })).slice(0, 40);
+              row.estateLinks = [...new Set(dom.links.map(cleanUrl).filter(link => sites.some(s => link.startsWith(s.base))))].slice(0, 120);
+              row.missingAnchors = (site.anchors || []).filter(anchor => !dom.anchors.includes(anchor));
+              if (!row.http || row.http < 200 || row.http >= 400) row.issues.push("document-http");
+              if (row.bodyLength < 100) row.issues.push("short-or-blank-render");
+              if (row.overflowPixels > 2) row.issues.push("horizontal-overflow");
+              if (row.brokenImages) row.issues.push("broken-visible-images");
+              if (row.runtimeExceptions) row.issues.push("runtime-exceptions");
+              if (row.firstPartyFailedResources.length) row.issues.push("first-party-http-errors");
+              if (row.missingAnchors.length) row.issues.push("missing-source-anchors");
+              if (dom.url !== cleanUrl(url) && dom.url !== cleanUrl(url).replace(/\/$/, "") && dom.url + "/" !== cleanUrl(url)) row.issues.push("redirect-review");
+              const capture = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+              row.screenshot = site.id + "-" + index + "-" + viewport.name + ".png";
+              writeFileSync(join(out, row.screenshot), Buffer.from(capture.data, "base64"));
+              if (!site.alias && !nav.errorText && row.http >= 200 && row.http < 400) {
+                row.artwork = await inspectArtwork(send, site, index, viewport);
+                row.artwork.runtimeExceptionsAfterSweep = tab.events.filter(x => x.method === "Runtime.exceptionThrown").length;
+                row.artwork.unloadedImageRecords = row.artwork.assets.filter(x => x.kind === "img" && !x.loaded).length;
+              }
+              row.status = row.issues.length ? "REVIEW" : "RENDERED";
+            } catch (error) {
+              row.issues.push(String(error.message).slice(0, 160));
+            } finally {
+              if (tab) await tab.close().catch(() => {});
+            }
+            return row;
+          }
+          for (const site of sites) {
+            for (const [index, route] of site.routes.entries()) {
+              for (const viewport of viewports) {
+                const row = await audit(site, route, viewport, index);
+                report.results.push(row);
+                console.log(JSON.stringify({ site: row.site, route: row.route, viewport: row.viewport, status: row.status, http: row.http, issues: row.issues }));
+                persist();
+              }
+            }
+          }
+          const duplicates = [];
+          for (const site of sites) {
+            const seen = new Map();
+            for (const row of report.results.filter(x => x.site === site.id && x.viewport === "desktop" && x.bodyHash)) {
+              if (seen.has(row.bodyHash)) duplicates.push({ site: row.site, first: seen.get(row.bodyHash), duplicate: row.route });
+              else seen.set(row.bodyHash, row.route);
+            }
+          }
+          report.identicalDesktopBodies = duplicates;
+          report.creativeCoverage = { status: "PENDING_HUMAN_VISUAL_ACCEPTANCE", primaryEvaluationsWithInventory: report.results.filter(x => !x.alias && x.artwork).length, primaryArtworkRecords: report.results.reduce((n,x) => n + (x.artwork?.assets.length || 0),0), extraDepthCaptures: report.results.reduce((n,x) => n + (x.artwork?.frames.length || 0),0), coverageLimitations: report.results.filter(x => x.artwork && (!x.artwork.bottomSampleReached || x.artwork.recordLimitReached || x.artwork.scanLimitReached)).map(x => ({ site:x.site, route:x.route, viewport:x.viewport, bottomSampleReached:x.artwork.bottomSampleReached, recordLimitReached:x.artwork.recordLimitReached, scanLimitReached:x.artwork.scanLimitReached })) };
+          report.finished = new Date().toISOString();
+          report.summary = { total: report.results.length, rendered: report.results.filter(x => x.status === "RENDERED").length, primaryReview: report.results.filter(x => !x.alias && x.status !== "RENDERED").length, aliasReview: report.results.filter(x => x.alias && x.status !== "RENDERED").length, identicalDesktopBodies: duplicates.length };
+          persist();
+          console.log(JSON.stringify(report.summary));
+          if (report.summary.primaryReview || duplicates.some(x => !sites.find(s => s.id === x.site).alias)) process.exitCode = 1;
+          NODE
+      - name: Checksum captured evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/public-estate-audit"
+          test -s report.json
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\0' | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - name: Retain public page evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-estate-browser-audit
+          path: ${{ runner.temp }}/public-estate-audit/
+          if-no-files-found: error
+          retention-days: 7
