@@ -124,7 +124,7 @@ describe("native sound consent graph (inert callbacks)", () => {
   it("starts off and no callback creates a context before opt-in, including reload", async () => {
     let hook = render();
     expect(hook.isMuted).toBe(true);
-    await Promise.all(cueCallbacks(hook).map((fn) => fn()));
+    await Promise.all(cueCallbacks(hook).map(fn => fn()));
     expect(FakeContext.all).toHaveLength(0);
     hook.toggleMute();
     expect(render().isMuted).toBe(false);
@@ -139,14 +139,14 @@ describe("native sound consent graph (inert callbacks)", () => {
     render().toggleMute();
     const hook = render();
     const ctx = FakeContext.all[0];
-    await Promise.all(cueCallbacks(hook).map((fn) => fn()));
+    await Promise.all(cueCallbacks(hook).map(fn => fn()));
     const output = ctx.gains[0];
     expect(ctx.gains).toHaveLength(8);
-    expect(
-      ctx.gains.filter((node) => node.linked.has(ctx.destination)),
-    ).toEqual([output]);
-    expect(ctx.gains.slice(1).every((node) => node.linked.has(output))).toBe(
-      true,
+    expect(ctx.gains.filter(node => node.linked.has(ctx.destination))).toEqual([
+      output,
+    ]);
+    expect(ctx.gains.slice(1).every(node => node.linked.has(output))).toBe(
+      true
     );
     expect(output.gain.value).toBe(1);
     hook.toggleMute();
@@ -164,14 +164,14 @@ describe("native sound consent graph (inert callbacks)", () => {
     const first = FakeContext.all[0];
     const before = first.oscillators.length;
     enabled.toggleMute();
-    await Promise.all(saved.map((fn) => fn()));
+    await Promise.all(saved.map(fn => fn()));
     expect(first.oscillators).toHaveLength(before);
     expect(FakeContext.all).toHaveLength(1);
     render().toggleMute();
     const second = FakeContext.all[1];
     expect(second).not.toBe(first);
     const newBefore = second.oscillators.length;
-    await Promise.all(saved.map((fn) => fn()));
+    await Promise.all(saved.map(fn => fn()));
     expect(second.oscillators).toHaveLength(newBefore);
     await render().playSectionTransition();
     expect(second.oscillators.length).toBeGreaterThan(newBefore);
@@ -245,7 +245,7 @@ describe("native sound consent graph (inert callbacks)", () => {
     const saved = cueCallbacks(hook);
     fakeReact.cleanup?.();
     const before = ctx.oscillators.length;
-    await Promise.all(saved.map((fn) => fn()));
+    await Promise.all(saved.map(fn => fn()));
     expect(ctx.gains[0].linked.size).toBe(0);
     expect(ctx.oscillators).toHaveLength(before);
     expect(FakeContext.all).toHaveLength(1);
@@ -254,20 +254,20 @@ describe("native sound consent graph (inert callbacks)", () => {
   it("binds visual and accessible state to the same muted state in the actual entry point", () => {
     const app = readFileSync(
       new URL("../client/src/App.tsx", import.meta.url),
-      "utf8",
+      "utf8"
     );
     const navigation = readFileSync(
       new URL("../client/src/components/Navigation.tsx", import.meta.url),
-      "utf8",
+      "utf8"
     );
     expect(app).toContain("audioEnabled={!isMuted}");
     expect(app).toContain("onAudioToggle={toggleMute}");
     expect(navigation).toContain("aria-pressed={audioEnabled}");
     expect(navigation).toContain(
-      'data-peoples-sound={audioEnabled ? "on" : "off"}',
+      'data-peoples-sound={audioEnabled ? "on" : "off"}'
     );
     expect(navigation).toContain(
-      'aria-label={audioEnabled ? "Mute audio" : "Enable audio"}',
+      'aria-label={audioEnabled ? "Mute audio" : "Enable audio"}'
     );
   });
 });
