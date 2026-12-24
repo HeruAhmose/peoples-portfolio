@@ -220,6 +220,22 @@ describe("native sound consent graph (inert callbacks)", () => {
     expect(render().isMuted).toBe(true);
   });
 
+  it("preserves existing navigation scheduling only during explicit pending consent", async () => {
+    FakeContext.nextState = "suspended";
+    render().toggleMute();
+    const hook = render();
+    const ctx = FakeContext.all[0];
+    const before = ctx.oscillators.length;
+    await hook.playSectionTransition();
+    expect(ctx.oscillators.length).toBe(before + 2);
+    hook.toggleMute();
+    expect(ctx.gains[0].linked.size).toBe(0);
+    ctx.resolveResume?.();
+    await Promise.resolve();
+    expect(render().isMuted).toBe(true);
+    expect(ctx.gains[0].linked.size).toBe(0);
+  });
+
   it("fails closed on a rejected current resume", async () => {
     FakeContext.nextState = "suspended";
     render().toggleMute();

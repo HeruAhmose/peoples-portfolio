@@ -77,7 +77,7 @@ export const useAudioSystem = () => {
       return;
     const ctx = audioContextRef.current;
     const output = outputRef.current;
-    if (!ctx || !output || ctx.state !== "running") return;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
@@ -113,7 +113,7 @@ export const useAudioSystem = () => {
       return;
     const ctx = audioContextRef.current;
     const output = outputRef.current;
-    if (!ctx || !output || ctx.state !== "running") return;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
@@ -148,7 +148,7 @@ export const useAudioSystem = () => {
       return;
     const ctx = audioContextRef.current;
     const output = outputRef.current;
-    if (!ctx || !output || ctx.state !== "running") return;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
@@ -172,7 +172,7 @@ export const useAudioSystem = () => {
       return;
     const ctx = audioContextRef.current;
     const output = outputRef.current;
-    if (!ctx || !output || ctx.state !== "running") return;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
@@ -196,7 +196,7 @@ export const useAudioSystem = () => {
       return;
     const ctx = audioContextRef.current;
     const output = outputRef.current;
-    if (!ctx || !output || ctx.state !== "running") return;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
@@ -223,7 +223,7 @@ export const useAudioSystem = () => {
       return;
     const ctx = audioContextRef.current;
     const output = outputRef.current;
-    if (!ctx || !output || ctx.state !== "running") return;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
