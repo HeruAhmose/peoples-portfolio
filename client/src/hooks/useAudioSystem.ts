@@ -19,6 +19,10 @@ export interface AudioSystemConfig {
 
 export const useAudioSystem = () => {
   const audioContextRef = useRef<AudioContext | null>(null);
+  const outputRef = useRef<GainNode | null>(null);
+  const consentRef = useRef(false);
+  const generationRef = useRef(0);
+  const generation = generationRef.current;
   const [isMuted, setIsMuted] = useState(true);
   const [masterVolume, setMasterVolume] = useState(0.3);
   const oscillatorsRef = useRef<Map<string, OscillatorNode>>(new Map());
@@ -30,19 +34,54 @@ export const useAudioSystem = () => {
         window.AudioContext || (window as any).webkitAudioContext
       )();
       audioContextRef.current = audioContext;
+      const output = audioContext.createGain();
+      outputRef.current = output;
+      output.gain.value = 1;
+      output.connect(audioContext.destination);
     }
     return audioContextRef.current;
   }, []);
 
+  // Revoke immediately: scheduled cues cannot leak into a later opt-in.
+  const releaseOutput = useCallback(() => {
+    consentRef.current = false;
+    generationRef.current++;
+    const output = outputRef.current;
+    const ctx = audioContextRef.current;
+    outputRef.current = null;
+    audioContextRef.current = null;
+    if (output) {
+      try {
+        output.gain.value = 0;
+      } catch {
+        /* best-effort silence */
+      }
+      try {
+        output.disconnect();
+      } catch {
+        /* context may already be closed */
+      }
+    }
+    if (ctx && ctx.state !== "closed") {
+      try {
+        void ctx.close().catch(() => {});
+      } catch {
+        /* already closed */
+      }
+    }
+  }, []);
+
   // Generate a cyberpunk boot-up sound
   const playBootUpSound = useCallback(async () => {
-    if (isMuted) return;
-    const ctx = initAudioContext();
-    if (!ctx) return;
+    if (isMuted || !consentRef.current || generationRef.current !== generation)
+      return;
+    const ctx = audioContextRef.current;
+    const output = outputRef.current;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
-    gainNode.connect(ctx.destination);
+    gainNode.connect(output);
     gainNode.gain.setValueAtTime(0, now);
     gainNode.gain.linearRampToValueAtTime(masterVolume * 0.5, now + 0.1);
     gainNode.gain.exponentialRampToValueAtTime(0.01, now + 2);
@@ -66,17 +105,19 @@ export const useAudioSystem = () => {
       osc.start(now);
       osc.stop(now + 2);
     }
-  }, [initAudioContext, isMuted, masterVolume]);
+  }, [generation, isMuted, masterVolume]);
 
   // Generate section transition sound
   const playSectionTransition = useCallback(async () => {
-    if (isMuted) return;
-    const ctx = initAudioContext();
-    if (!ctx) return;
+    if (isMuted || !consentRef.current || generationRef.current !== generation)
+      return;
+    const ctx = audioContextRef.current;
+    const output = outputRef.current;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
-    gainNode.connect(ctx.destination);
+    gainNode.connect(output);
     gainNode.gain.setValueAtTime(masterVolume * 0.4, now);
     gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
 
@@ -99,17 +140,19 @@ export const useAudioSystem = () => {
     osc2.connect(gainNode);
     osc2.start(now + 0.2);
     osc2.stop(now + 0.6);
-  }, [initAudioContext, isMuted, masterVolume]);
+  }, [generation, isMuted, masterVolume]);
 
   // Generate UI interaction click sound
   const playClickSound = useCallback(async () => {
-    if (isMuted) return;
-    const ctx = initAudioContext();
-    if (!ctx) return;
+    if (isMuted || !consentRef.current || generationRef.current !== generation)
+      return;
+    const ctx = audioContextRef.current;
+    const output = outputRef.current;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
-    gainNode.connect(ctx.destination);
+    gainNode.connect(output);
     gainNode.gain.setValueAtTime(masterVolume * 0.3, now);
     gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
 
@@ -121,17 +164,19 @@ export const useAudioSystem = () => {
     osc.connect(gainNode);
     osc.start(now);
     osc.stop(now + 0.1);
-  }, [initAudioContext, isMuted, masterVolume]);
+  }, [generation, isMuted, masterVolume]);
 
   // Generate hover sound
   const playHoverSound = useCallback(async () => {
-    if (isMuted) return;
-    const ctx = initAudioContext();
-    if (!ctx) return;
+    if (isMuted || !consentRef.current || generationRef.current !== generation)
+      return;
+    const ctx = audioContextRef.current;
+    const output = outputRef.current;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
-    gainNode.connect(ctx.destination);
+    gainNode.connect(output);
     gainNode.gain.setValueAtTime(masterVolume * 0.2, now);
     gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
 
@@ -143,17 +188,19 @@ export const useAudioSystem = () => {
     osc.connect(gainNode);
     osc.start(now);
     osc.stop(now + 0.15);
-  }, [initAudioContext, isMuted, masterVolume]);
+  }, [generation, isMuted, masterVolume]);
 
   // Generate success/completion sound
   const playSuccessSound = useCallback(async () => {
-    if (isMuted) return;
-    const ctx = initAudioContext();
-    if (!ctx) return;
+    if (isMuted || !consentRef.current || generationRef.current !== generation)
+      return;
+    const ctx = audioContextRef.current;
+    const output = outputRef.current;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
-    gainNode.connect(ctx.destination);
+    gainNode.connect(output);
     gainNode.gain.setValueAtTime(masterVolume * 0.4, now);
     gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
 
@@ -168,17 +215,19 @@ export const useAudioSystem = () => {
       osc.start(now + idx * 0.15);
       osc.stop(now + idx * 0.15 + 0.2);
     });
-  }, [initAudioContext, isMuted, masterVolume]);
+  }, [generation, isMuted, masterVolume]);
 
   // Generate error/warning sound
   const playErrorSound = useCallback(async () => {
-    if (isMuted) return;
-    const ctx = initAudioContext();
-    if (!ctx) return;
+    if (isMuted || !consentRef.current || generationRef.current !== generation)
+      return;
+    const ctx = audioContextRef.current;
+    const output = outputRef.current;
+    if (!ctx || !output || ctx.state === "closed") return;
 
     const now = ctx.currentTime;
     const gainNode = ctx.createGain();
-    gainNode.connect(ctx.destination);
+    gainNode.connect(output);
     gainNode.gain.setValueAtTime(masterVolume * 0.3, now);
     gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
 
@@ -200,51 +249,69 @@ export const useAudioSystem = () => {
     osc2.connect(gainNode);
     osc2.start(now + 0.25);
     osc2.stop(now + 0.45);
-  }, [initAudioContext, isMuted, masterVolume]);
+  }, [generation, isMuted, masterVolume]);
 
-  // Explicit opt-in owns AudioContext creation and provides an audible confirmation.
+  // Explicit opt-in owns AudioContext creation and the existing confirmation.
   const toggleMute = useCallback(() => {
-    if (!isMuted) {
+    if (consentRef.current) {
+      releaseOutput();
       setIsMuted(true);
       return;
     }
 
-    const ctx = initAudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
+    consentRef.current = true;
+    generationRef.current++;
+    try {
+      const ctx = initAudioContext();
+      const output = outputRef.current;
+      if (!ctx || !output) throw new Error("Audio unavailable");
 
-    const now = ctx.currentTime;
-    const gainNode = ctx.createGain();
-    const osc = ctx.createOscillator();
-    gainNode.connect(ctx.destination);
-    gainNode.gain.setValueAtTime(0, now);
-    gainNode.gain.linearRampToValueAtTime(masterVolume * 0.22, now + 0.015);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(523.25, now);
-    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
-    osc.connect(gainNode);
-    osc.start(now);
-    osc.stop(now + 0.18);
+      // A failed or obsolete resume must not change the replacement context.
+      if (ctx.state !== "running") {
+        void ctx
+          .resume()
+          .then(() => {
+            if (audioContextRef.current === ctx && ctx.state !== "running") {
+              releaseOutput();
+              setIsMuted(true);
+            }
+          })
+          .catch(() => {
+            if (audioContextRef.current === ctx) {
+              releaseOutput();
+              setIsMuted(true);
+            }
+          });
+      }
 
-    setIsMuted(false);
-  }, [initAudioContext, isMuted, masterVolume]);
+      const now = ctx.currentTime;
+      const gainNode = ctx.createGain();
+      const osc = ctx.createOscillator();
+      gainNode.connect(output);
+      gainNode.gain.setValueAtTime(0, now);
+      gainNode.gain.linearRampToValueAtTime(masterVolume * 0.22, now + 0.015);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
+      osc.connect(gainNode);
+      osc.start(now);
+      osc.stop(now + 0.18);
+
+      setIsMuted(false);
+    } catch {
+      releaseOutput();
+      setIsMuted(true);
+    }
+  }, [initAudioContext, releaseOutput, masterVolume]);
 
   // Update master volume
   const setVolume = useCallback((volume: number) => {
     setMasterVolume(Math.max(0, Math.min(1, volume)));
   }, []);
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (
-        audioContextRef.current &&
-        audioContextRef.current.state !== "closed"
-      ) {
-        audioContextRef.current.close();
-      }
-    };
-  }, []);
+  // Cleanup on unmount revokes without updating unmounted React state.
+  useEffect(() => releaseOutput, [releaseOutput]);
 
   return {
     isMuted,
