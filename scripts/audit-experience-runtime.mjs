@@ -327,7 +327,6 @@ try {
 
   if (!reducedIntro.intro) throw new Error("reduced-motion intro missing");
   await waitForEval(cdp, `!!document.querySelector('.trai-v5-launcher')`, 60);
-  await auditPublicControls("intro", "[data-peoples-intro-step]");
   await cdp.eval(`document.querySelector('.trai-v5-launcher').click(); true`);
   await waitForEval(
     cdp,
@@ -451,8 +450,6 @@ try {
         !!selected?.dataset.worldId && scene?.dataset.portalScene === selected.dataset.worldId;
     })()`
   );
-  await auditPublicControls("portal-selected", "dialog[open]");
-  verifyPublicControls();
   await cdp.send("Input.dispatchKeyEvent", {
     type: "keyDown",
     key: "Escape",
@@ -589,6 +586,22 @@ try {
     sceneChecks.push({ route, ...check });
   }
   console.log("PEOPLES_ROUTE_OPENINGS=PASS");
+  // Isolate the viewport exercise from the pre-existing keyboard/audio checks.
+  await cdp.send("Page.navigate", { url: BASE });
+  await waitForEval(
+    cdp,
+    `!!document.querySelector('[data-peoples-intro-step]') && !!document.querySelector('.trai-v5-launcher')`,
+    60
+  );
+  await auditPublicControls("intro", "[data-peoples-intro-step]");
+  await cdp.eval(`document.querySelector('.trai-v5-launcher').click(); true`);
+  await waitForEval(
+    cdp,
+    `!!document.querySelector('dialog.trai-v5-dialog[open]')`,
+    60
+  );
+  await auditPublicControls("portal-selected", "dialog[open]");
+  verifyPublicControls();
 
   const report = {
     introStart,
