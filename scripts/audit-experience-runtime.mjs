@@ -58,6 +58,74 @@ async function waitForEval(cdp, expression, attempts = 40) {
   throw new Error(`Timed out waiting for browser condition: ${expression}`);
 }
 
+// Public control viewport contract (actual Chromium; no external navigation).
+const viewportButtonAudit = [];
+async function auditPublicControls(scope, selector) {
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [844, 390],
+    [1440, 1000],
+  ]) {
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    const items = await cdp.eval(`(async () => {
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const root=document.querySelector(${JSON.stringify(selector)});
+      if (!root) return [{missingRoot:true}];
+      const controls=[...root.querySelectorAll('button:not([disabled]),a[href],summary,input:not([disabled]),[role="button"]')].filter(a=>a.getClientRects().length&&getComputedStyle(a).visibility!=='hidden'&&!a.closest('[hidden],[inert],[aria-hidden="true"]'));
+      const observed=[];
+      for (const a of controls) {
+        const before=a.getBoundingClientRect();
+        const label=(a.getAttribute('aria-label')||a.innerText||a.textContent||a.getAttribute('title')||a.tagName).trim().slice(0,100);
+        a.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
+        a.focus({preventScroll:true});
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        const r=a.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, hit=document.elementFromPoint(x,y);
+        observed.push({label,tag:a.tagName,initial:{x:before.left,y:before.top,w:before.width,h:before.height},rect:{x:r.left,y:r.top,w:r.width,h:r.height},focus:document.activeElement===a,within:x>=0&&x<innerWidth&&y>=0&&y<innerHeight,hit:hit===a||a.contains(hit),hitTag:hit?.tagName,hitClass:typeof hit?.className==='string'?hit.className:null,documentOverflow:document.documentElement.scrollWidth>innerWidth+2});
+      }
+      return observed;
+    })()`);
+    viewportButtonAudit.push({ scope, width, height, items });
+  }
+  await cdp.send("Emulation.clearDeviceMetricsOverride");
+}
+function verifyPublicControls() {
+  const failures = [];
+  for (const sample of viewportButtonAudit) {
+    for (const item of sample.items) {
+      if (
+        item.missingRoot ||
+        !item.focus ||
+        !item.within ||
+        !item.hit ||
+        item.rect.w <= 0 ||
+        item.rect.h <= 0 ||
+        item.documentOverflow
+      )
+        failures.push({
+          scope: sample.scope,
+          width: sample.width,
+          height: sample.height,
+          ...item,
+        });
+    }
+  }
+  console.log(
+    "PUBLIC_CONTROL_VIEWPORT_AUDIT",
+    JSON.stringify({ samples: viewportButtonAudit, failures })
+  );
+  if (failures.length)
+    throw new Error(
+      "PUBLIC_CONTROL_VIEWPORT_OBSTRUCTION " + JSON.stringify(failures)
+    );
+  console.log("PUBLIC_CONTROL_VIEWPORT_AUDIT=PASS");
+}
 const portalModule = await fetch(BASE + "trai-portal-sfx-v1.js");
 if (!portalModule.ok || !(await portalModule.text()).includes("TRAIPortalSFX"))
   throw new Error("Portal sound module missing from Peoples build");
@@ -518,6 +586,22 @@ try {
     sceneChecks.push({ route, ...check });
   }
   console.log("PEOPLES_ROUTE_OPENINGS=PASS");
+  // Isolate the viewport exercise from the pre-existing keyboard/audio checks.
+  await cdp.send("Page.navigate", { url: BASE });
+  await waitForEval(
+    cdp,
+    `!!document.querySelector('[data-peoples-intro-step]') && !!document.querySelector('.trai-v5-launcher')`,
+    60
+  );
+  await auditPublicControls("intro", "[data-peoples-intro-step]");
+  await cdp.eval(`document.querySelector('.trai-v5-launcher').click(); true`);
+  await waitForEval(
+    cdp,
+    `!!document.querySelector('dialog.trai-v5-dialog[open]')`,
+    60
+  );
+  await auditPublicControls("portal-selected", "dialog[open]");
+  verifyPublicControls();
 
   const report = {
     introStart,
