@@ -2646,6 +2646,18 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
       return;
     }
 
+    // Fragment-only navigation does not unload this document. Let native
+    // anchors and component handlers manage focus and scrolling; the static
+    // transition lock is reserved for genuine document changes.
+    if (
+      url.origin === window.location.origin &&
+      url.pathname === window.location.pathname &&
+      url.search === window.location.search &&
+      url.href.includes("#")
+    ) {
+      return;
+    }
+
     var world = matchWorldUrl(url);
 
     if (world && world.id !== SELF) {
