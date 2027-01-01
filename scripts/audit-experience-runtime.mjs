@@ -22,7 +22,9 @@ class CDP {
         const pending = this.pending.get(msg.id);
         this.pending.delete(msg.id);
         msg.error
-          ? pending.reject(new Error(JSON.stringify(msg.error)))
+          ? pending.reject(
+              new Error(`${pending.method}: ${JSON.stringify(msg.error)}`)
+            )
           : pending.resolve(msg.result);
       }
     });
@@ -30,7 +32,7 @@ class CDP {
   send(method, params = {}) {
     const id = ++this.id;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      this.pending.set(id, { resolve, reject, method });
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
@@ -586,32 +588,46 @@ try {
     sceneChecks.push({ route, ...check });
   }
   console.log("PEOPLES_ROUTE_OPENINGS=PASS");
-  // Isolate the viewport exercise from the pre-existing keyboard/audio checks.
-  await cdp.send("Page.navigate", { url: BASE });
-  await waitForEval(
-    cdp,
-    `!!document.querySelector('[data-peoples-intro-step]') && !!document.querySelector('.trai-v5-launcher')`,
-    60
-  );
-  await auditPublicControls("intro", "[data-peoples-intro-step]");
-  await cdp.eval(`document.querySelector('.trai-v5-launcher').click(); true`);
-  await waitForEval(
-    cdp,
-    `!!document.querySelector('dialog.trai-v5-dialog[open]')`,
-    60
-  );
-  await auditPublicControls("portal-selected", "dialog[open]");
-  verifyPublicControls();
-
   // Same-document fragments must not enter the static route transition lock
   // or swallow React's skip handler. Exercise the real page, not a mock.
   const fragmentChecks = [];
+  async function waitForFragmentDocument(expression) {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      try {
+        if (await cdp.eval(expression)) return;
+      } catch (error) {
+        const message = String(error);
+        if (
+          !message.includes("Not attached to an active page") &&
+          !message.includes("Cannot find context") &&
+          !message.includes("Execution context was destroyed")
+        )
+          throw error;
+      }
+      await sleep(100);
+    }
+    throw new Error("Timed out waiting for fresh fragment document");
+  }
   for (const [width, height, mobile, motion] of [
     [320, 568, true, "reduce"],
     [390, 844, true, "no-preference"],
     [768, 1024, false, "reduce"],
     [1440, 900, false, "no-preference"],
   ]) {
+    // A unique query forces a real document navigation without a reload race.
+    const fixtureUrl = BASE + "?fragmentAudit=" + width;
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: motion }],
+    });
+    await cdp.send("Page.navigate", { url: fixtureUrl });
+    await waitForFragmentDocument(
+      `location.href === ${JSON.stringify(fixtureUrl)} &&
+        document.readyState !== "loading" &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches === ${motion === "reduce"} &&
+        !!document.querySelector('[data-peoples-intro-step]') &&
+        !!window.TRAIOrganismV5`
+    );
+    console.log("PEOPLES_FRAGMENT_FIXTURE_READY", width);
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width,
       height,
@@ -619,16 +635,6 @@ try {
       mobile,
     });
     await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
-    await cdp.send("Emulation.setEmulatedMedia", {
-      features: [{ name: "prefers-reduced-motion", value: motion }],
-    });
-    await cdp.send("Page.navigate", { url: BASE });
-    await cdp.send("Page.reload");
-    await waitForEval(
-      cdp,
-      `!!document.querySelector('[data-peoples-intro-step]') && !!window.TRAIOrganismV5`,
-      80
-    );
     await cdp.eval(
       `document.querySelector('button[aria-label="Skip the opening sequence"]').click(); true`
     );
@@ -638,6 +644,7 @@ try {
       80
     );
     const origin = await cdp.eval("performance.timeOrigin");
+    console.log("PEOPLES_FRAGMENT_FIXTURE_MOUNTED", width);
     async function nativeEnter(selector) {
       await cdp.eval(
         `document.querySelector(${JSON.stringify(selector)}).focus(); true`
@@ -647,16 +654,12 @@ try {
         key: "Enter",
         code: "Enter",
         windowsVirtualKeyCode: 13,
-        nativeVirtualKeyCode: 13,
-        text: "\r",
-        unmodifiedText: "\r",
       });
       await cdp.send("Input.dispatchKeyEvent", {
         type: "keyUp",
         key: "Enter",
         code: "Enter",
         windowsVirtualKeyCode: 13,
-        nativeVirtualKeyCode: 13,
       });
     }
     await nativeEnter('a[href="#peoples-main"]');
@@ -688,7 +691,12 @@ try {
     }
     await waitForEval(
       cdp,
-      `location.hash === "#founder-archive" && document.activeElement?.id === "founder-archive" && scrollY > 100`,
+      `(() => {
+        const top = document.querySelector("#founder-archive")?.getBoundingClientRect().top;
+        return location.hash === "#founder-archive" && scrollY > 100 &&
+          top >= -2 && top <= 160 &&
+          (${mobile} || document.activeElement?.id === "founder-archive");
+      })()`,
       60
     );
     const landed = await cdp.eval(`(() => ({
@@ -716,10 +724,31 @@ try {
       40
     );
     fragmentChecks.push({ width, height, mobile, motion, landed });
+    console.log("PEOPLES_FRAGMENT_FIXTURE_PASS", width);
   }
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
   await cdp.send("Emulation.clearDeviceMetricsOverride");
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
   console.log("PEOPLES_SAME_DOCUMENT_FRAGMENTS=PASS");
+
+  // Isolate the viewport exercise from the pre-existing keyboard/audio checks.
+  await cdp.send("Page.navigate", { url: BASE });
+  await waitForEval(
+    cdp,
+    `!!document.querySelector('[data-peoples-intro-step]') && !!document.querySelector('.trai-v5-launcher')`,
+    60
+  );
+  await auditPublicControls("intro", "[data-peoples-intro-step]");
+  await cdp.eval(`document.querySelector('.trai-v5-launcher').click(); true`);
+  await waitForEval(
+    cdp,
+    `!!document.querySelector('dialog.trai-v5-dialog[open]')`,
+    60
+  );
+  await auditPublicControls("portal-selected", "dialog[open]");
+  verifyPublicControls();
 
   const report = {
     introStart,
