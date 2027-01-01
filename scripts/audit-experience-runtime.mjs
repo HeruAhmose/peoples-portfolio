@@ -603,6 +603,124 @@ try {
   await auditPublicControls("portal-selected", "dialog[open]");
   verifyPublicControls();
 
+  // Same-document fragments must not enter the static route transition lock
+  // or swallow React's skip handler. Exercise the real page, not a mock.
+  const fragmentChecks = [];
+  for (const [width, height, mobile, motion] of [
+    [320, 568, true, "reduce"],
+    [390, 844, true, "no-preference"],
+    [768, 1024, false, "reduce"],
+    [1440, 900, false, "no-preference"],
+  ]) {
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile,
+    });
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: motion }],
+    });
+    await cdp.send("Page.navigate", { url: BASE });
+    await cdp.send("Page.reload");
+    await waitForEval(
+      cdp,
+      `!!document.querySelector('[data-peoples-intro-step]') && !!window.TRAIOrganismV5`,
+      80
+    );
+    await cdp.eval(
+      `document.querySelector('button[aria-label="Skip the opening sequence"]').click(); true`
+    );
+    await waitForEval(
+      cdp,
+      `!!document.querySelector('#peoples-main') && !!document.querySelector('.founder-archive-link')`,
+      80
+    );
+    const origin = await cdp.eval("performance.timeOrigin");
+    async function nativeEnter(selector) {
+      await cdp.eval(
+        `document.querySelector(${JSON.stringify(selector)}).focus(); true`
+      );
+      await cdp.send("Input.dispatchKeyEvent", {
+        type: "keyDown",
+        key: "Enter",
+        code: "Enter",
+        windowsVirtualKeyCode: 13,
+        nativeVirtualKeyCode: 13,
+        text: "\r",
+        unmodifiedText: "\r",
+      });
+      await cdp.send("Input.dispatchKeyEvent", {
+        type: "keyUp",
+        key: "Enter",
+        code: "Enter",
+        windowsVirtualKeyCode: 13,
+        nativeVirtualKeyCode: 13,
+      });
+    }
+    await nativeEnter('a[href="#peoples-main"]');
+    await waitForEval(
+      cdp,
+      `document.activeElement?.id === "peoples-main" && location.hash === ""`,
+      40
+    );
+    if (mobile) {
+      const point = await cdp.eval(`(() => {
+        const a = document.querySelector('.founder-archive-link');
+        a.scrollIntoView({block:'center',behavior:'instant'});
+        const r = a.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2;
+        const hit = document.elementFromPoint(x,y);
+        return {x,y,hit:hit===a||a.contains(hit),width:r.width,height:r.height};
+      })()`);
+      if (!point.hit || point.width <= 0 || point.height <= 0)
+        throw new Error("Founder archive touch target obstructed");
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: point.x, y: point.y }],
+      });
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    } else {
+      await nativeEnter(".founder-archive-link");
+    }
+    await waitForEval(
+      cdp,
+      `location.hash === "#founder-archive" && document.activeElement?.id === "founder-archive" && scrollY > 100`,
+      60
+    );
+    const landed = await cdp.eval(`(() => ({
+      top: document.querySelector("#founder-archive").getBoundingClientRect().top,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      timeOrigin: performance.timeOrigin,
+      sound: document.querySelector("[data-peoples-sound]").dataset.peoplesSound,
+      intro: !!document.querySelector("[data-peoples-intro-step]"),
+    }))()`);
+    if (
+      landed.top < -2 ||
+      landed.top > 160 ||
+      landed.overflow > 0 ||
+      landed.timeOrigin !== origin ||
+      landed.sound !== "off" ||
+      landed.intro
+    )
+      throw new Error(
+        `Fragment landing contract ${JSON.stringify({ width, landed })}`
+      );
+    await nativeEnter('a[href="#peoples-main"]');
+    await waitForEval(
+      cdp,
+      `document.activeElement?.id === "peoples-main" && scrollY <= 16`,
+      40
+    );
+    fragmentChecks.push({ width, height, mobile, motion, landed });
+  }
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await cdp.send("Emulation.clearDeviceMetricsOverride");
+  console.log("PEOPLES_SAME_DOCUMENT_FRAGMENTS=PASS");
+
   const report = {
     introStart,
     motion: { before: rafBefore, after: rafAfter },
@@ -613,6 +731,7 @@ try {
     reducedIntro,
     reduced,
     sceneChecks,
+    fragmentChecks,
     failures: 0,
   };
   await fs.writeFile(
